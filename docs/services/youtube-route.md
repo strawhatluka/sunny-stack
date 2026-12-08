@@ -91,7 +91,7 @@ All statistics values arrive as strings from the YouTube API and are parsed to i
 
 - **External API:** YouTube Data API v3 (`googleapis.com/youtube/v3/channels`, `playlistItems`, `videos`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"` on all fetches
+- **Caching:** `next: { revalidate: 3600 }` on all fetches (Next.js data cache, 1 hour)
 
 ## Usage
 

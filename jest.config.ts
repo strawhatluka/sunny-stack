@@ -11,6 +11,10 @@ const config: Config = {
   moduleNameMapper: {
     "^mermaid$": "<rootDir>/tests/helpers/__mocks__/mermaid.ts",
     "^rehype-raw$": "<rootDir>/tests/helpers/__mocks__/rehype-raw.ts",
+    // @upstash/redis depends on uncrypto; under jsdom's "browser" export
+    // condition it resolves to an ESM-only build. Use the Node CJS build,
+    // which is what server code runs on in production anyway.
+    "^uncrypto$": "<rootDir>/node_modules/uncrypto/dist/crypto.node.cjs",
   },
   collectCoverageFrom: [
     "src/**/*.{ts,tsx}",

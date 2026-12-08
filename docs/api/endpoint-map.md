@@ -1,6 +1,6 @@
 # API Endpoint Map
 
-Visual map of all 10 API endpoints across 8 resource groups in the sunny-stack portfolio application. All endpoints are **GET-only** and return JSON responses. Rate-limited at **30 requests per minute per IP** via middleware.
+Visual map of the 10 public data endpoints across 8 resource groups in the sunny-stack portfolio application, plus 3 operational endpoints (see [Operational](#operational-3-endpoints)). All endpoints are **GET-only**. Rate-limited (best-effort, per serverless instance) at **30 requests per minute per IP** via `src/proxy.ts`.
 
 ## Endpoint Hierarchy
 
@@ -75,23 +75,31 @@ flowchart LR
 
 ### Steam (2 endpoints)
 
-| Method | Endpoint                  | Description                                | Parameters                                             | Response Type                  |
-| ------ | ------------------------- | ------------------------------------------ | ------------------------------------------------------ | ------------------------------ |
-| GET    | `/api/steam`              | Top 8 most-played games with header images | None                                                   | `SteamGame[]`                  |
-| GET    | `/api/steam/achievements` | Achievement data for a specific game       | `?appid={number}` (required, validated with `/^\d+$/`) | `SteamAchievementData \| null` |
+| Method | Endpoint                  | Description                                | Parameters                                                                                    | Response Type                                       |
+| ------ | ------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| GET    | `/api/steam`              | Top 8 most-played games with header images | None                                                                                          | `SteamGamesData \| null` (`{ games: SteamGame[] }`) |
+| GET    | `/api/steam/achievements` | Achievement data for a specific game       | `?appid={number}` (required, validated with `/^\d+$/`; missing or invalid returns `200 null`) | `SteamAchievementData \| null`                      |
 
 ### Docs (1 endpoint, 2 modes)
 
-| Method | Endpoint    | Description                                      | Parameters                                            | Response Type |
-| ------ | ----------- | ------------------------------------------------ | ----------------------------------------------------- | ------------- |
-| GET    | `/api/docs` | Documentation file tree                          | `?list=true`                                          | `DocFile[]`   |
-| GET    | `/api/docs` | Markdown file content with Mermaid preprocessing | `?path={filepath}` (validated against path traversal) | `string`      |
+| Method | Endpoint    | Description                                      | Parameters                                            | Response Type          |
+| ------ | ----------- | ------------------------------------------------ | ----------------------------------------------------- | ---------------------- |
+| GET    | `/api/docs` | Documentation file tree                          | `?list=true`                                          | `{ files: DocFile[] }` |
+| GET    | `/api/docs` | Markdown file content with Mermaid preprocessing | `?path={filepath}` (validated against path traversal) | `{ content: string }`  |
 
 ### Instagram (1 endpoint)
 
 | Method | Endpoint         | Description               | Parameters | Response Type     |
 | ------ | ---------------- | ------------------------- | ---------- | ----------------- |
 | GET    | `/api/instagram` | 5 most recent image posts | None       | `InstagramPost[]` |
+
+### Operational (3 endpoints)
+
+| Method | Endpoint                   | Description                            | Auth                                | Response Type  |
+| ------ | -------------------------- | -------------------------------------- | ----------------------------------- | -------------- |
+| GET    | `/api/spotify/authorize`   | Start owner-only Spotify consent       | HTTP Basic (`TOKEN_ADMIN_SECRET`)   | `302` redirect |
+| GET    | `/api/spotify/callback`    | Save the owner's Spotify refresh token | `state` cookie + `SPOTIFY_OWNER_ID` | `text/plain`   |
+| GET    | `/api/cron/refresh-tokens` | Weekly token refresh and expiry alerts | `Bearer ${CRON_SECRET}`             | JSON summary   |
 
 ## Rate Limiting
 
@@ -100,13 +108,14 @@ All endpoints are protected by the rate limiter in `src/proxy.ts`:
 - **Limit**: 30 requests per minute per IP address
 - **Scope**: All routes matching `/api/*`
 - **Exceeded response**: `429 Too Many Requests` with `Retry-After` header
+- **Caveat**: counts are held in memory, so each serverless instance enforces the limit on its own (best-effort, not a global limit)
 
 ## Error Responses
 
 | Status Code | Meaning           | When                                                                                    |
 | ----------- | ----------------- | --------------------------------------------------------------------------------------- |
 | 200         | Success           | Data returned (or `null`/empty array as graceful fallback when credentials are missing) |
-| 400         | Bad Request       | Missing or invalid parameters (only from `/api/docs`, `/api/steam/achievements`)        |
+| 400         | Bad Request       | Missing or invalid parameters (only from `/api/docs`)                                   |
 | 404         | Not Found         | Requested file not found (only from `/api/docs`)                                        |
 | 429         | Too Many Requests | Rate limit exceeded (includes `Retry-After` header)                                     |
 

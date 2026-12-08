@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderSettled, settle } from "../helpers/settle";
 import "../../tests/helpers/mocks";
 import VideoGallery from "@/components/about/VideoGallery";
 
@@ -31,10 +32,10 @@ beforeEach(() => {
 });
 
 describe("VideoGallery", () => {
-  it("shows loading skeletons initially", () => {
+  it("shows loading skeletons initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(3);
@@ -48,7 +49,7 @@ describe("VideoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("First Video")).toBeInTheDocument();
@@ -58,7 +59,7 @@ describe("VideoGallery", () => {
     expect(iframes).toHaveLength(2);
   });
 
-  it("renders YouTube-branded header", () => {
+  it("renders YouTube-branded header", async () => {
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -66,7 +67,7 @@ describe("VideoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     expect(screen.getByText("Luka's Videos")).toBeInTheDocument();
   });
@@ -76,7 +77,7 @@ describe("VideoGallery", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(
@@ -93,7 +94,7 @@ describe("VideoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("No videos to display.")).toBeInTheDocument();
@@ -109,16 +110,16 @@ describe("VideoGallery", () => {
     ) as jest.Mock;
 
     const onBack = jest.fn();
-    render(<VideoGallery onBack={onBack} />);
+    await renderSettled(<VideoGallery onBack={onBack} />);
 
-    fireEvent.click(screen.getByText("Back to Profile"));
+    await settle(() => fireEvent.click(screen.getByText("Back to Profile")));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it("shows error on non-ok response", async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false })) as jest.Mock;
 
-    render(<VideoGallery onBack={jest.fn()} />);
+    await renderSettled(<VideoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(

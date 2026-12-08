@@ -193,7 +193,8 @@ export async function fetchGitHubData(): Promise<GitHubData> {
           to: now.toISOString(),
         },
       }),
-      cache: "no-store",
+      // Matches the home page's `revalidate = 3600` so the route stays ISR.
+      next: { revalidate: 3600 },
     });
 
     if (!res.ok) {

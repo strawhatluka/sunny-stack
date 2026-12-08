@@ -35,8 +35,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Luka Fagundes - Full Stack Developer | sunny-stack.com",
-    template: "%s | Luka Fagundes",
+    default: "Luka D Newgate - Full Stack Developer | sunny-stack.com",
+    template: "%s | Luka D Newgate",
   },
   description:
     "Self-taught full stack developer building production software with TypeScript, React, Next.js, and Node.js. Based remotely. Open to full-time, contract, and freelance opportunities.",
@@ -44,8 +44,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sunny-stack.com"),
   openGraph: {
     type: "website",
-    siteName: "Luka Fagundes - Portfolio",
-    title: "Luka Fagundes - Full Stack Developer",
+    siteName: "Luka D Newgate - Portfolio",
+    title: "Luka D Newgate - Full Stack Developer",
     description:
       "Self-taught full stack developer. TypeScript, React, Next.js, Node.js.",
     url: "https://sunny-stack.com",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Luka Fagundes - Full Stack Developer",
+        alt: "Luka D Newgate - Full Stack Developer",
       },
     ],
   },
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Luka Fagundes",
+  name: "Luka D Newgate",
   url: "https://sunny-stack.com",
   email: "luka@sunny-stack.com",
   jobTitle: "Full Stack Developer",

@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
 import { getSpotifyAccessToken, hasSpotifyCredentials } from "../token";
 
 export interface SpotifyWrappedTrack {
@@ -56,7 +59,7 @@ export async function GET() {
     }
 
     const headers = { Authorization: `Bearer ${accessToken}` };
-    const fetchOptions = { headers, cache: "no-store" as const };
+    const fetchOptions = { headers, next: { revalidate: REVALIDATE_SECONDS } };
 
     const [tracksRes, artistsRes] = await Promise.all([
       fetch(

@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderSettled, settle } from "../helpers/settle";
 import "../../tests/helpers/mocks";
 import MusicPlayer from "@/components/about/MusicPlayer";
 
@@ -17,10 +18,10 @@ beforeEach(() => {
 });
 
 describe("MusicPlayer", () => {
-  it("shows loading state initially", () => {
+  it("shows loading state initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(1);
@@ -34,7 +35,7 @@ describe("MusicPlayer", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       const iframe = document.querySelector("iframe");
@@ -61,10 +62,10 @@ describe("MusicPlayer", () => {
     ) as jest.Mock;
 
     const onViewMusic = jest.fn();
-    render(<MusicPlayer onViewMusic={onViewMusic} />);
+    await renderSettled(<MusicPlayer onViewMusic={onViewMusic} />);
 
     const button = screen.getByText("Check out more music");
-    fireEvent.click(button);
+    await settle(() => fireEvent.click(button));
     expect(onViewMusic).toHaveBeenCalledTimes(1);
   });
 
@@ -76,7 +77,7 @@ describe("MusicPlayer", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(screen.getByText("No track available")).toBeInTheDocument();
@@ -90,7 +91,7 @@ describe("MusicPlayer", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(screen.getByText("Could not load music.")).toBeInTheDocument();
@@ -100,7 +101,7 @@ describe("MusicPlayer", () => {
   it("shows error on non-ok response", async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false })) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(screen.getByText("Could not load music.")).toBeInTheDocument();
@@ -115,7 +116,7 @@ describe("MusicPlayer", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(document.querySelector("iframe")).toBeInTheDocument();
@@ -132,7 +133,7 @@ describe("MusicPlayer", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(document.querySelector("iframe")).toBeInTheDocument();

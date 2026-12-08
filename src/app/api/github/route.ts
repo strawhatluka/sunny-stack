@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface GitHubProfile {
   avatarUrl: string;
   name: string | null;
@@ -43,7 +46,7 @@ export async function GET() {
         query: QUERY,
         variables: { username: GITHUB_USERNAME },
       }),
-      cache: "no-store",
+      next: { revalidate: REVALIDATE_SECONDS },
     });
 
     if (!res.ok) {

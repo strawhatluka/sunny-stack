@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface YouTubeVideo {
   id: string;
   title: string;
@@ -49,7 +52,9 @@ export async function GET() {
   try {
     // Step 1: Get the channel's uploads playlist ID
     const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${channelId}&key=${apiKey}`;
-    const channelRes = await fetch(channelUrl, { cache: "no-store" });
+    const channelRes = await fetch(channelUrl, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
 
     if (!channelRes.ok) {
       console.error("YouTube channels API error:", await channelRes.text());
@@ -66,7 +71,9 @@ export async function GET() {
 
     // Step 2: Get the 5 most recent videos from the uploads playlist
     const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${uploadsPlaylistId}&maxResults=5&key=${apiKey}`;
-    const playlistRes = await fetch(playlistUrl, { cache: "no-store" });
+    const playlistRes = await fetch(playlistUrl, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
 
     if (!playlistRes.ok) {
       console.error(
@@ -88,7 +95,9 @@ export async function GET() {
       .map((item) => item.snippet.resourceId.videoId)
       .join(",");
     const statsUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${videoIds}&key=${apiKey}`;
-    const statsRes = await fetch(statsUrl, { cache: "no-store" });
+    const statsRes = await fetch(statsUrl, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
 
     const statsMap: Record<string, VideoStatistics> = {};
     if (statsRes.ok) {

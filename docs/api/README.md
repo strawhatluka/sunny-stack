@@ -6,13 +6,13 @@ Complete REST API reference for sunny-stack.
 
 ## Overview
 
-sunny-stack provides **10 REST API endpoints** across **8 resources**.
+sunny-stack provides **13 API endpoints**: 10 public data endpoints across 8 resources, plus 3 operational endpoints (Spotify re-authorization and the token-maintenance cron, see [Operational Endpoints](#operational-endpoints)).
 
 **Base URL:** `/api`
 
 **API Version:** Unversioned (single version)
 
-All endpoints are **GET-only** and return JSON. No mutations, no POST/PUT/DELETE operations.
+All endpoints are **GET-only**. The public data endpoints return JSON and never mutate anything. The operational endpoints are protected by secrets and write only to the token store.
 
 ---
 
@@ -92,6 +92,22 @@ null
 ## Rate Limiting
 
 30 requests per minute per IP address. Enforced by `src/proxy.ts`. Returns 429 Too Many Requests with `Retry-After` header when exceeded.
+
+The limiter is **best-effort**: counts live in an in-memory `Map`, so each serverless instance keeps its own counts and the limit is not shared across instances or cold starts. Upstream API load is capped separately by caching (see [Caching](#caching)).
+
+## Caching
+
+Each route caches its upstream (third-party) responses in the Next.js data cache via `fetch(url, { next: { revalidate } })`:
+
+| Route                                            | Revalidate |
+| ------------------------------------------------ | ---------- |
+| `/api/activity`                                  | 5 minutes  |
+| `/api/bluesky`                                   | 10 minutes |
+| `/api/github`, `/api/instagram`, `/api/youtube`  | 1 hour     |
+| `/api/spotify/top-track`, `/api/spotify/wrapped` | 1 hour     |
+| `/api/steam`, `/api/steam/achievements`          | 1 hour     |
+
+The Spotify OAuth token request is never cached; the access token is cached in memory until shortly before it expires. Next.js only stores `200` responses, so an upstream failure is not cached: the route returns its fallback (`null` / `[]`) for that request and retries upstream on the next one.
 
 Rate limit response:
 
@@ -278,7 +294,7 @@ Returns the current top track from Spotify (medium-term time range).
 }
 ```
 
-**Fallback:** Returns `null` when Spotify credentials (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`) are not set.
+**Fallback:** Returns `null` when Spotify client credentials are not set, when there is no refresh token (token store or `SPOTIFY_REFRESH_TOKEN`), or when Spotify rejects the refresh token (expired after 180 days; re-authorize at `/api/spotify/authorize`).
 
 ---
 
@@ -359,6 +375,8 @@ Returns achievement data for a specific Steam game, including earned achievement
 | `appid`   | number | Yes      | Steam application ID (must be numeric) |
 
 **Response:** `SteamAchievementData | null`
+
+A missing or non-numeric `appid` does not produce a 400. Like every other route, it returns `200` with `null`.
 
 ```json
 {
@@ -487,7 +505,19 @@ Returns the 5 most recent Instagram image posts (filters out videos and carousel
 ]
 ```
 
-**Fallback:** Returns `[]` when `INSTAGRAM_ACCESS_TOKEN` is not set.
+**Fallback:** Returns `[]` when there is no Instagram token (token store or `INSTAGRAM_ACCESS_TOKEN`) or the token is rejected.
+
+---
+
+## Operational Endpoints
+
+These endpoints are not for site visitors. See the [token maintenance runbook](../guides/token-maintenance.md).
+
+| Endpoint                       | Auth                                                       | Purpose                                                                           | Details                                                   |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `GET /api/spotify/authorize`   | HTTP Basic (password = `TOKEN_ADMIN_SECRET`); 404 if unset | Starts the owner-only Spotify consent flow (302 to Spotify)                       | [spotify-auth-routes](../services/spotify-auth-routes.md) |
+| `GET /api/spotify/callback`    | One-time `state` cookie + `SPOTIFY_OWNER_ID` match         | Saves the owner's refresh token to the token store (`text/plain`)                 | [spotify-auth-routes](../services/spotify-auth-routes.md) |
+| `GET /api/cron/refresh-tokens` | `Authorization: Bearer ${CRON_SECRET}`                     | Weekly: refresh Instagram, check Spotify/GitHub expiry, raise GitHub-issue alerts | [cron-refresh-tokens](../services/cron-refresh-tokens.md) |
 
 ---
 
@@ -495,13 +525,13 @@ Returns the 5 most recent Instagram image posts (filters out videos and carousel
 
 ### Common Errors
 
-| Code | Condition                     | Response                                                                   |
-| ---- | ----------------------------- | -------------------------------------------------------------------------- |
-| 200  | Success (data returned)       | Endpoint-specific JSON data                                                |
-| 200  | Success (graceful fallback)   | `null` or `[]` when credentials missing or external API fails              |
-| 400  | Missing or invalid parameters | `{ "error": "..." }` (only from `/api/docs` and `/api/steam/achievements`) |
-| 404  | File not found                | `{ "error": "File not found" }` (only from `/api/docs`)                    |
-| 429  | Rate limit exceeded           | `{ "error": "Too many requests" }` with `Retry-After` header               |
+| Code | Condition                     | Response                                                      |
+| ---- | ----------------------------- | ------------------------------------------------------------- |
+| 200  | Success (data returned)       | Endpoint-specific JSON data                                   |
+| 200  | Success (graceful fallback)   | `null` or `[]` when credentials missing or external API fails |
+| 400  | Missing or invalid parameters | `{ "error": "..." }` (only from `/api/docs`)                  |
+| 404  | File not found                | `{ "error": "File not found" }` (only from `/api/docs`)       |
+| 429  | Rate limit exceeded           | `{ "error": "Too many requests" }` with `Retry-After` header  |
 
 ---
 

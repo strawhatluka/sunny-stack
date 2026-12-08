@@ -162,7 +162,7 @@ Three rendering modes based on context:
 ## Integration Points
 
 - Used in the `/docs` page alongside `DocNav`.
-- Receives markdown content fetched from the `/api/docs/[path]` endpoint.
+- Receives markdown content read server-side by `getDocContent()` on first load, then fetched from `/api/docs?path={filePath}` on client navigation.
 - Internal doc links trigger the `loadFile` callback which typically updates the parent state and fetches new content.
 - The `currentPath` is essential for resolving relative markdown links within the documentation tree.
 - The `remarkDefaultCodeLang` plugin ensures consistent code block rendering even when authors omit language specifiers.

@@ -16,6 +16,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "framer-motion": "^12.38.0",
     "lightningcss": "^1.32.0",
     "lucide-react": "^0.577.0",
@@ -41,7 +42,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.0",
     "jest": "^30.3.0",
-    "jest-environment-jsdom": "^30.3.0",
+    "jest-environment-jsdom": "^30.5.2",
     "prettier": "^3.8.2",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.6",

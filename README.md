@@ -2,9 +2,9 @@
 
 A personal developer portfolio website built with Next.js 16, React 19, and Tailwind CSS v4. Aggregates activity from GitHub, Bluesky, Instagram, YouTube, Spotify, and Steam into a unified, interactive experience.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.0-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.4-61DAFB)](https://react.dev/)
-[![Tests](https://img.shields.io/badge/Tests-445%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-576%20passing-brightgreen)]()
 [![Coverage](https://img.shields.io/badge/Coverage-90%25-brightgreen)]()
 [![License](https://img.shields.io/badge/License-CC--BY--NC--4.0-blue)](LICENSE)
 
@@ -14,13 +14,14 @@ A personal developer portfolio website built with Next.js 16, React 19, and Tail
 
 - **Multi-Platform Integration** - Pulls live data from 6 external APIs (GitHub, Bluesky, Instagram, YouTube, Spotify, Steam)
 - **Server Components** - Built on Next.js App Router with React Server Components for optimal performance
-- **10 API Endpoints** - RESTful API layer across 8 resource groups with graceful fallbacks
+- **10 Data API Endpoints** - GET-only API layer across 8 resource groups with graceful fallbacks
+- **Self-Maintaining Credentials** - Weekly cron refreshes the Instagram token, one-click owner-only Spotify re-authorization, and GitHub-issue alerts before any token expires (Upstash Redis token store)
 - **Interactive 404 Page** - A playable Zoro-themed game when users hit a missing page
-- **Rate Limiting** - IP-based rate limiting (30 req/min) via middleware with security headers (CSP, HSTS)
-- **ISR Caching** - Incremental Static Regeneration with 1-hour revalidation for external API data
+- **Rate Limiting** - Best-effort IP-based rate limiting (30 req/min per serverless instance) via `src/proxy.ts`, plus security headers (CSP, HSTS)
+- **Caching** - Home page uses ISR with 1-hour revalidation; API routes cache upstream responses in the Next.js data cache for 5 minutes to 1 hour
 - **Documentation Viewer** - Server-rendered `/docs` page with 3-level collapsible sidebar, breadcrumbs, per-file URLs, and client-side Mermaid diagram rendering
 - **SEO Optimized** - Per-page metadata, Open Graph tags, Twitter Cards, Person JSON-LD schema, sitemap, and robots.txt
-- **90% Test Coverage** - 445 tests across 47 suites with enforced coverage thresholds
+- **90% Test Coverage** - 576 tests across 56 suites with enforced coverage thresholds
 
 ---
 
@@ -54,7 +55,7 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 
 ### Environment Variables
 
-All environment variables are optional. The app gracefully falls back to empty states when credentials are missing. See [`.env.example`](.env.example) for the full list of 10 variables across 6 services.
+All environment variables are optional. The app gracefully falls back to empty states when credentials are missing. See [`.env.example`](.env.example) for the full list (credentials for 6 services plus optional token-automation settings). Token setup and renewal: [Token Maintenance Runbook](docs/guides/token-maintenance.md).
 
 ---
 
@@ -63,7 +64,8 @@ All environment variables are optional. The app gracefully falls back to empty s
 Complete documentation is available in the [`docs/`](docs/) directory:
 
 - [Getting Started Guide](docs/guides/getting-started.md) - Setup and installation
-- [API Documentation](docs/api/README.md) - Complete API reference (10 endpoints)
+- [API Documentation](docs/api/README.md) - Complete API reference (10 data + 3 operational endpoints)
+- [Token Maintenance Runbook](docs/guides/token-maintenance.md) - Keeping Instagram, Spotify, and GitHub tokens alive
 - [API Endpoint Map](docs/api/endpoint-map.md) - Visual endpoint diagram
 - [Architecture Diagrams](docs/architecture/) - System architecture visualizations
 - [Deployment Guide](docs/guides/deployment.md) - Production deployment instructions
@@ -76,9 +78,9 @@ Complete documentation is available in the [`docs/`](docs/) directory:
 sunny-stack follows a **Next.js App Router** architecture with Server Components and API Routes.
 
 - **Frontend:** React 19.2.4 with Server Components, Tailwind CSS v4, Framer Motion
-- **API Layer:** 10 GET endpoints across 8 resource groups (GitHub, Bluesky, Instagram, YouTube, Spotify, Steam, Docs, Activity)
+- **API Layer:** 10 GET data endpoints across 8 resource groups (GitHub, Bluesky, Instagram, YouTube, Spotify, Steam, Docs, Activity), plus Spotify authorize/callback and a weekly token-maintenance cron
 - **External Integrations:** GitHub GraphQL, Bluesky AT Protocol, Instagram Graph API, YouTube Data API v3, Spotify Web API, Steam Web API
-- **Security:** Rate limiting (30 req/min/IP), CSP headers, HSTS, input validation
+- **Security:** Best-effort rate limiting (30 req/min/IP per instance), CSP headers, HSTS, input validation
 
 For detailed diagrams, see:
 
@@ -121,7 +123,7 @@ npm run test:watch
 sunny-stack/
 ├── src/
 │   ├── app/           # Next.js App Router pages and API routes
-│   │   ├── api/       # 10 API route handlers
+│   │   ├── api/       # 13 API route handlers (10 data, 3 operational)
 │   │   ├── about/     # About page
 │   │   ├── portfolio/ # Portfolio page
 │   │   ├── docs/      # Documentation viewer page
@@ -141,4 +143,4 @@ sunny-stack/
 
 This project is licensed under the [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) License - see the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2026 Luka Fagundes
+Copyright (c) 2026 Luka D Newgate

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import "../../tests/helpers/mocks";
 import StatsDashboard from "@/components/landing/StatsDashboard";
 
@@ -48,22 +48,33 @@ describe("StatsDashboard", () => {
 
   it("animates gauge values after timeout", () => {
     jest.useFakeTimers();
-    let rafCallback: FrameRequestCallback | null = null;
+    // Each gauge schedules its own animation frame; capture them all.
+    const rafCallbacks: FrameRequestCallback[] = [];
     jest.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
-      rafCallback = cb;
-      return 1;
+      rafCallbacks.push(cb);
+      return rafCallbacks.length;
     });
 
     render(<StatsDashboard {...defaultProps} />);
 
-    // Advance past the setTimeout delay
-    jest.advanceTimersByTime(2000);
+    // Advance past every gauge's setTimeout delay
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(rafCallbacks).toHaveLength(5);
 
-    // Run the rAF callback with a timestamp that completes animation (t=1)
-    if (rafCallback !== null) {
-      (rafCallback as FrameRequestCallback)(0); // start
-      (rafCallback as FrameRequestCallback)(2000); // complete
-    }
+    // Start each animation, then jump to a timestamp that completes it (t=1)
+    act(() => {
+      for (const cb of [...rafCallbacks]) {
+        cb(0);
+        cb(10_000);
+      }
+    });
+
+    // Gauges land on their final values
+    expect(screen.getByText("500")).toBeInTheDocument();
+    expect(screen.getByText("30")).toBeInTheDocument();
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
 
     jest.useRealTimers();
     jest.restoreAllMocks();

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface SteamEarnedAchievement {
   apiname: string;
   displayName: string;
@@ -51,8 +54,8 @@ export async function GET(request: NextRequest) {
     const schemaUrl = `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${apiKey}&appid=${appid}`;
 
     const [playerRes, schemaRes] = await Promise.all([
-      fetch(playerUrl, { cache: "no-store" }),
-      fetch(schemaUrl, { cache: "no-store" }),
+      fetch(playerUrl, { next: { revalidate: REVALIDATE_SECONDS } }),
+      fetch(schemaUrl, { next: { revalidate: REVALIDATE_SECONDS } }),
     ]);
 
     if (!playerRes.ok) {

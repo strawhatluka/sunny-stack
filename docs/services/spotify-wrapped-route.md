@@ -14,11 +14,11 @@ Generates a Spotify Wrapped-style summary containing the user's top 5 tracks, to
 
 Uses the shared Spotify token module (`src/app/api/spotify/token.ts`).
 
-| Environment Variable    | Required | Description                 |
-| ----------------------- | -------- | --------------------------- |
-| `SPOTIFY_CLIENT_ID`     | Yes      | Spotify OAuth client ID     |
-| `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify OAuth client secret |
-| `SPOTIFY_REFRESH_TOKEN` | Yes      | Spotify OAuth refresh token |
+| Environment Variable    | Required | Description                                                                                 |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `SPOTIFY_CLIENT_ID`     | Yes      | Spotify OAuth client ID                                                                     |
+| `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify OAuth client secret                                                                 |
+| `SPOTIFY_REFRESH_TOKEN` | Fallback | Used only when the token store has no Spotify token (see [spotify-token](spotify-token.md)) |
 
 ## Response Type
 
@@ -102,7 +102,7 @@ The `year` field is set to `new Date().getFullYear()` at response time.
 - **Shared Module:** `../token` (`hasSpotifyCredentials`, `getSpotifyAccessToken`)
 - **External API:** Spotify Web API (`/me/top/tracks`, `/me/top/artists`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 

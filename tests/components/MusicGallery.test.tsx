@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderSettled, settle } from "../helpers/settle";
 import "../../tests/helpers/mocks";
 import MusicGallery from "@/components/about/MusicGallery";
 
@@ -47,16 +48,16 @@ beforeEach(() => {
 });
 
 describe("MusicGallery", () => {
-  it("shows loading skeletons initially", () => {
+  it("shows loading skeletons initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("renders Spotify-branded header", () => {
+  it("renders Spotify-branded header", async () => {
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -64,7 +65,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     expect(screen.getByText("Luka's Music")).toBeInTheDocument();
   });
@@ -77,7 +78,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Song One")).toBeInTheDocument();
@@ -98,7 +99,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Top Artists")).toBeInTheDocument();
@@ -116,7 +117,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Top Genres")).toBeInTheDocument();
@@ -133,7 +134,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Luka's Recent Favorites")).toBeInTheDocument();
@@ -149,9 +150,9 @@ describe("MusicGallery", () => {
     ) as jest.Mock;
 
     const onBack = jest.fn();
-    render(<MusicGallery onBack={onBack} />);
+    await renderSettled(<MusicGallery onBack={onBack} />);
 
-    fireEvent.click(screen.getByText("Back to Profile"));
+    await settle(() => fireEvent.click(screen.getByText("Back to Profile")));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
@@ -160,7 +161,7 @@ describe("MusicGallery", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(
@@ -177,7 +178,7 @@ describe("MusicGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("No music data to display.")).toBeInTheDocument();
@@ -187,7 +188,7 @@ describe("MusicGallery", () => {
   it("shows error on non-ok response", async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false })) as jest.Mock;
 
-    render(<MusicGallery onBack={jest.fn()} />);
+    await renderSettled(<MusicGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(

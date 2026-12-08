@@ -90,6 +90,6 @@ Not used directly. Invoked by `MarkdownRenderer` via the `mermaid-diagram` compo
 ## Integration Points
 
 - Consumed exclusively by `MarkdownRenderer` via the `mermaid-diagram` custom HTML element.
-- The API route (`/api/docs`) preprocesses Mermaid code blocks into `<mermaid-diagram data-chart="{base64}">` markers.
+- `getDocContent()` in `src/lib/docs.ts` (used by both the `/docs` page and `/api/docs`) preprocesses Mermaid code blocks into `<mermaid-diagram data-chart="{base64}">` markers.
 - The `rehype-raw` plugin in `MarkdownRenderer` parses these custom elements so the component override can handle them.
 - Diagram code flows: markdown file -> `preprocessMermaid()` (base64 encode) -> `MarkdownRenderer` (base64 decode) -> `MermaidDiagram` (render to SVG).

@@ -202,7 +202,7 @@ describe("GET /api/steam", () => {
 
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("key=TESTAPIKEY"),
-      expect.objectContaining({ cache: "no-store" }),
+      expect.objectContaining({ next: { revalidate: 3600 } }),
     );
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining("steamid=76561198012345678"),

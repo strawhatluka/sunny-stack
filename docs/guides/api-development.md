@@ -8,7 +8,7 @@ This guide covers best practices for developing REST API endpoints in sunny-stac
 
 sunny-stack follows a **Next.js App Router API Routes** architecture:
 
-- **Framework:** Next.js 16.2.0
+- **Framework:** Next.js 16.5.1
 - **Database:** None (external API integrations)
 - **ORM:** None
 - **Authentication:** Server-side environment variable tokens (no client auth). Each API route reads credentials from `process.env` and authenticates with external services directly.
@@ -69,6 +69,9 @@ Define TypeScript interfaces for your response data at the top of the file. Expo
 ```typescript
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface YourResourceData {
   id: string;
   name: string;
@@ -92,7 +95,7 @@ export async function GET() {
     // 2. Fetch data from external API
     const response = await fetch("https://api.example.com/data", {
       headers: { Authorization: `Bearer ${apiKey}` },
-      cache: "no-store",
+      next: { revalidate: REVALIDATE_SECONDS },
     });
 
     // 3. Handle external API errors gracefully
@@ -188,13 +191,18 @@ console.error("[your-resource] API error:", response.status);
 console.error("[your-resource] Fetch failed:", error);
 ```
 
-### Pattern: No Cache for External APIs
+### Pattern: Cache External API Responses
 
-External API fetches use `cache: "no-store"` to ensure fresh data on every request:
+Every route declares a module-level TTL and passes it to each upstream fetch, so responses are stored in the Next.js data cache and reused until they revalidate:
 
 ```typescript
-const response = await fetch(url, { cache: "no-store" });
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
+const response = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
 ```
+
+Pick the TTL by how fresh the data must be: 5 minutes for `/api/activity` (online status), 10 minutes for `/api/bluesky`, 1 hour for everything else. Do not use `cache: "no-store"` for data fetches: it sends every request upstream. The exception is credential and operational calls (OAuth token exchanges/refreshes, the Instagram token refresh, GitHub issue alerts), which must use `cache: "no-store"` so tokens never enter the data cache. Next.js only stores `200` responses, so a failed upstream call is not cached. An explicit `revalidate` also keeps caching on for requests with an `Authorization` header and for POSTs, which Next.js would otherwise skip.
 
 ### Pattern: Parallel Fetching
 
@@ -247,7 +255,7 @@ if (!filePath.endsWith(".md")) {
 
 No client-facing authentication. Server-side routes authenticate with external APIs using environment variable tokens (`GITHUB_TOKEN`, `INSTAGRAM_ACCESS_TOKEN`, `YOUTUBE_API_KEY`, etc.).
 
-Spotify uses an OAuth 2.0 refresh token flow via `src/app/api/spotify/token.ts` with in-memory token caching:
+Spotify uses an OAuth 2.0 refresh token flow via `src/app/api/spotify/token.ts` with in-memory token caching. Credentials that rotate at runtime (Spotify refresh token, Instagram token) live in the optional token store; see [token-store](../services/token-store.md) and the [token maintenance runbook](token-maintenance.md).
 
 ```typescript
 // src/app/api/spotify/token.ts provides:
@@ -264,8 +272,9 @@ const accessToken = await getSpotifyAccessToken();
 
 The token module handles:
 
-- Checking if all three Spotify env vars are set (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`)
-- Refreshing the access token using the OAuth 2.0 refresh token grant
+- Checking that the Spotify client credentials are set (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`)
+- Reading the refresh token from the token store, falling back to `SPOTIFY_REFRESH_TOKEN`
+- Refreshing the access token using the OAuth 2.0 refresh token grant and persisting any rotated refresh token
 - Caching the access token in memory with a 60-second buffer before expiry
 
 ---
@@ -390,11 +399,11 @@ Currently unversioned. All routes at `/api/*`. If versioning becomes necessary i
 
 ### ISR and Caching
 
-The site uses ISR (Incremental Static Regeneration) with a 1-hour revalidation window for pages. API routes themselves use `cache: "no-store"` to fetch fresh data from external APIs on every request.
+The home page uses ISR (Incremental Static Regeneration) with a 1-hour revalidation window; its GitHub fetch uses the same `revalidate: 3600`, because a `no-store` fetch would force the page to render dynamically. API routes cache their upstream responses per route (5 minutes to 1 hour, see the pattern above).
 
 ### Rate Limiting
 
-The middleware (`src/middleware.ts`) rate-limits all `/api/*` requests to 30 per minute per IP address. This protects both the server and the external APIs from excessive requests.
+The proxy (`src/proxy.ts`, Next.js 16's renamed middleware) rate-limits all `/api/*` requests to 30 per minute per IP address. Counts are kept in memory, so the limit is per serverless instance (best-effort). Upstream API quotas are protected mainly by the caching above.
 
 ---
 
@@ -429,6 +438,9 @@ Here is a full example of adding a hypothetical Twitter/X endpoint:
 // src/app/api/twitter/route.ts
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface TwitterPost {
   id: string;
   text: string;
@@ -449,7 +461,7 @@ export async function GET() {
       "https://api.twitter.com/2/users/me/tweets?max_results=1&tweet.fields=public_metrics,created_at",
       {
         headers: { Authorization: `Bearer ${bearerToken}` },
-        cache: "no-store",
+        next: { revalidate: REVALIDATE_SECONDS },
       },
     );
 

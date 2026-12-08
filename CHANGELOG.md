@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update `.env.example` to include site URL and token-automation variables while updating descriptions for existing credentials.
+- Update `README.md` to reflect increased test counts, self-maintaining credential features, and updated environment variable documentation.
+- Update API documentation (`docs/api/README.md` and `docs/api/endpoint-map.md`) to document operational endpoints, token-store fallbacks, and re-authorization workflows.
+- Update frontend component documentation (`docs/frontend/components/about/DetailsBox.md`) and data personal guide (`docs/services/data-personal.md`) to update personal pet details.
+- Update API development guide (`docs/guides/api-development.md`), deployment guide (`docs/guides/deployment.md`), and getting started guide (`docs/guides/getting-started.md`) with instructions for credential caching exclusions and token maintenance automation.
+- Update activity route service documentation (`docs/services/activity-route.md`), Instagram route documentation (`docs/services/instagram-route.md`), and Spotify route documentation (`docs/services/spotify-token.md`, `docs/services/spotify-top-track-route.md`, `docs/services/spotify-wrapped-route.md`) to reference the new token store and Instagram token fallback behavior.
+- Update package configuration files (`package.json`, `package-lock.json`) and test setup (`tests/setup.ts`) to add `@upstash/redis` and condition browser mocks for Node-based test environments.
+- Update API route handlers (`src/app/api/activity/route.ts`, `src/app/api/instagram/route.ts`, `src/app/api/spotify/token.ts`) to integrate the token store and dynamic Instagram token resolution.
+- Update personal data definitions in `src/lib/data/personal.ts`.
+- Update API test suites (`tests/api/activity.test.ts`) to use URL-based fetch mocking.
+- Update `README.md` and documentation files across `docs/` to reflect best-effort IP-based rate limiting via `src/proxy.ts` and Next.js data caching for upstream API responses.
+- Update `next.config.ts` to configure file tracing and bundle markdown files for the `/docs` route.
+- Update dependency version for `jest-environment-jsdom` in `package.json` and `package-lock.json`.
+- Update API route handlers in `src/app/api/` (`activity`, `bluesky`, `github`, `instagram`, `spotify/top-track`, `spotify/wrapped`, `steam`, `steam/achievements`, `youtube`) and `src/lib/github.ts` to replace `cache: "no-store"` with Next.js data cache revalidation (`next: { revalidate: ... }`).
+- Update `src/app/docs/page.tsx` and `src/components/docs/DocsClient.tsx` to read markdown content directly via server-side helpers and manage client-side navigation state with request tracking and `history.pushState`.
+- Update copyright holder name to "Luka D Newgate" in `LICENSE` and `README.md`.
+- Update developer name references, titles, labels, metadata, and tests from "Luka Fagundes" to "Luka D Newgate" across documentation files, app layouts, metadata configurations, components, and test suites.
+- Update Babel dependencies and sub-dependencies in `package-lock.json`.
+
+### Added
+
+- Add Upstash Redis dependency (`@upstash/redis`) and configure `uncrypto` module mapping in `jest.config.ts` for Jest compatibility.
+- Add operational cron route in `src/app/api/cron/refresh-tokens/route.ts` and Vercel cron configuration in `vercel.json` to refresh Instagram access tokens weekly and send GitHub issue alerts for expiring credentials.
+- Add Spotify OAuth authorization and callback route handlers in `src/app/api/spotify/authorize/route.ts` and `src/app/api/spotify/callback/route.ts` for owner-only re-authorization.
+- Add alert helper utilities in `src/lib/alerts.ts` to open GitHub issues when tokens are nearing expiration.
+- Add Instagram token retrieval helpers in `src/lib/instagram-token.ts` to manage token storage and fallback.
+- Add secrets management helper in `src/lib/secrets.ts`.
+- Add Spotify OAuth state and URL helpers in `src/lib/spotify-oauth.ts`.
+- Add centralized token store implementation in `src/lib/token-store.ts` using Upstash Redis.
+- Add comprehensive test suites for cron refresh tokens (`tests/api/cron-refresh-tokens.test.ts`), Spotify OAuth flows (`tests/api/spotify-oauth.test.ts`), Spotify tokens (`tests/api/spotify-token.test.ts`), alert utilities (`tests/lib/alerts.test.ts`), Instagram tokens (`tests/lib/instagram-token.test.ts`), and the token store (`tests/lib/token-store.test.ts`).
+- Add new documentation guides and service references for token maintenance (`docs/guides/token-maintenance.md`), cron token refresh (`docs/services/cron-refresh-tokens.md`), Spotify auth routes (`docs/services/spotify-auth-routes.md`), and the token store (`docs/services/token-store.md`).
+- Add `tests/api/caching.test.ts` to test upstream response caching configurations across API routes.
+- Add `tests/helpers/settle.ts` to provide async settlement helper functions for test suites.
+- Add `tests/pages/docs.test.tsx` to test the server-rendered documentation page behavior and content loading.
+
 ## [3.0.8] - 2026-04-13
 
 ### Changed

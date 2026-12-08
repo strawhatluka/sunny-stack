@@ -126,7 +126,7 @@ All errors return HTTP 200 with a `null` body to enable graceful frontend degrad
 
 - **External API:** `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed` (public API, no auth token required)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"` (no fetch-level caching)
+- **Caching:** `next: { revalidate: 600 }` (Next.js data cache, 10 minutes)
 
 ## Usage
 

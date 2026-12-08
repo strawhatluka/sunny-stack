@@ -41,22 +41,22 @@ Copy `.env.example` to `.env.local` and populate with your API credentials:
 cp .env.example .env.local
 ```
 
-All environment variables are optional -- the app gracefully falls back to empty states when credentials are missing. See `.env.example` for the full list of 10 variables across 6 services (GitHub, Instagram, YouTube, Bluesky, Spotify, Steam).
+All environment variables are optional -- the app gracefully falls back to empty states when credentials are missing. See `.env.example` for the full list: credentials for 6 services (GitHub, Instagram, YouTube, Bluesky, Spotify, Steam) plus optional token-automation settings (Upstash Redis, cron and admin secrets, alerts) described in the [token maintenance runbook](token-maintenance.md).
 
 **Environment variables:**
 
-| Variable                 | Service   | Description                                     |
-| ------------------------ | --------- | ----------------------------------------------- |
-| `GITHUB_TOKEN`           | GitHub    | Personal access token for GitHub GraphQL API    |
-| `INSTAGRAM_ACCESS_TOKEN` | Instagram | Long-lived access token for Instagram Graph API |
-| `YOUTUBE_API_KEY`        | YouTube   | YouTube Data API v3 key                         |
-| `YOUTUBE_CHANNEL_ID`     | YouTube   | YouTube channel ID                              |
-| `BLUESKY_HANDLE`         | Bluesky   | Bluesky handle/username                         |
-| `SPOTIFY_CLIENT_ID`      | Spotify   | Spotify OAuth client ID                         |
-| `SPOTIFY_CLIENT_SECRET`  | Spotify   | Spotify OAuth client secret                     |
-| `SPOTIFY_REFRESH_TOKEN`  | Spotify   | Spotify OAuth refresh token                     |
-| `STEAM_API_KEY`          | Steam     | Steam Web API key                               |
-| `STEAM_ID`               | Steam     | Steam 64-bit user ID                            |
+| Variable                 | Service   | Description                                                            |
+| ------------------------ | --------- | ---------------------------------------------------------------------- |
+| `GITHUB_TOKEN`           | GitHub    | Personal access token for GitHub GraphQL API                           |
+| `INSTAGRAM_ACCESS_TOKEN` | Instagram | Long-lived access token for Instagram Graph API                        |
+| `YOUTUBE_API_KEY`        | YouTube   | YouTube Data API v3 key                                                |
+| `YOUTUBE_CHANNEL_ID`     | YouTube   | YouTube channel ID                                                     |
+| `BLUESKY_HANDLE`         | Bluesky   | Bluesky handle/username                                                |
+| `SPOTIFY_CLIENT_ID`      | Spotify   | Spotify OAuth client ID                                                |
+| `SPOTIFY_CLIENT_SECRET`  | Spotify   | Spotify OAuth client secret                                            |
+| `SPOTIFY_REFRESH_TOKEN`  | Spotify   | Fallback refresh token (normally stored by the one-click re-auth flow) |
+| `STEAM_API_KEY`          | Steam     | Steam Web API key                                                      |
+| `STEAM_ID`               | Steam     | Steam 64-bit user ID                                                   |
 
 You can start with zero credentials configured. The site will render normally with placeholder/empty content for any missing service.
 
@@ -127,7 +127,7 @@ npm start
 sunny-stack/
 ├── src/                      # Application source code
 │   ├── app/                  # Next.js App Router pages and API routes
-│   │   ├── api/              # API route handlers (10 endpoints)
+│   │   ├── api/              # API route handlers (10 data + 3 operational endpoints)
 │   │   ├── about/            # About page
 │   │   ├── portfolio/        # Portfolio page
 │   │   ├── docs/             # Documentation viewer page

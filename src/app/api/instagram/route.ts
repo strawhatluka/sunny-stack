@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { getInstagramToken } from "@/lib/instagram-token";
+
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
 
 export interface InstagramPost {
   id: string;
@@ -30,7 +34,7 @@ interface InstagramAPIResponse {
 }
 
 export async function GET() {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
 
   if (!token) {
     return NextResponse.json([], { status: 200 });
@@ -42,7 +46,7 @@ export async function GET() {
     const url = `https://graph.instagram.com/me/media?fields=${fields}&limit=50`;
 
     const response = await fetch(url, {
-      cache: "no-store",
+      next: { revalidate: REVALIDATE_SECONDS },
       headers: { Authorization: `Bearer ${token}` },
     });
 

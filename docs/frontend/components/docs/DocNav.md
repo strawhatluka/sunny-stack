@@ -188,6 +188,6 @@ const sections = buildSections(fileTree);
 ## Integration Points
 
 - Used in the `/docs` page alongside `MarkdownRenderer`.
-- Receives its `sections` data from calling `buildSections()` with the file tree returned by `/api/docs`.
+- Receives its `sections` data from calling `buildSections()` with the file tree that the `/docs` server page reads via `getDocTree()`.
 - The `onSelect` callback typically triggers the parent to fetch and display the selected document's content.
 - Auto-expansion ensures the current document is always visible in the nav tree.

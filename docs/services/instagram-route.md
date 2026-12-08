@@ -14,9 +14,9 @@ Fetches the 5 most recent image posts from an Instagram account using the Instag
 
 | Environment Variable     | Required | Description                                 |
 | ------------------------ | -------- | ------------------------------------------- |
-| `INSTAGRAM_ACCESS_TOKEN` | Yes      | Instagram Graph API long-lived access token |
+| `INSTAGRAM_ACCESS_TOKEN` | Fallback | Instagram Graph API long-lived access token |
 
-If the token is missing, the endpoint returns `[]` with HTTP 200.
+The token comes from `getInstagramToken()` (`src/lib/instagram-token.ts`): the token store first (kept fresh by the weekly cron), then `INSTAGRAM_ACCESS_TOKEN`. If neither exists, the endpoint returns `[]` with HTTP 200. See [token-store](token-store.md).
 
 ## Response Type
 
@@ -87,7 +87,7 @@ The API fetches 50 posts to ensure enough IMAGE posts remain after filtering out
 
 - **External API:** Instagram Graph API (`graph.instagram.com/me/media`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 
