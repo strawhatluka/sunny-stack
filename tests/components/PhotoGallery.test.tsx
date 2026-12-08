@@ -1,5 +1,6 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderSettled, settle } from "../helpers/settle";
 import "../../tests/helpers/mocks";
 import PhotoGallery from "@/components/about/PhotoGallery";
 
@@ -29,10 +30,10 @@ beforeEach(() => {
 });
 
 describe("PhotoGallery", () => {
-  it("shows loading skeletons initially", () => {
+  it("shows loading skeletons initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(3);
@@ -46,7 +47,7 @@ describe("PhotoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Beach day")).toBeInTheDocument();
@@ -68,7 +69,7 @@ describe("PhotoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     expect(screen.getByText("Luka's Pics")).toBeInTheDocument();
   });
@@ -78,7 +79,7 @@ describe("PhotoGallery", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(
@@ -95,7 +96,7 @@ describe("PhotoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("No photos to display.")).toBeInTheDocument();
@@ -111,9 +112,9 @@ describe("PhotoGallery", () => {
     ) as jest.Mock;
 
     const onBack = jest.fn();
-    render(<PhotoGallery onBack={onBack} />);
+    await renderSettled(<PhotoGallery onBack={onBack} />);
 
-    fireEvent.click(screen.getByText("Back to Profile"));
+    await settle(() => fireEvent.click(screen.getByText("Back to Profile")));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
@@ -125,7 +126,7 @@ describe("PhotoGallery", () => {
       }),
     ) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(screen.getByText("Beach day")).toBeInTheDocument();
@@ -137,7 +138,7 @@ describe("PhotoGallery", () => {
   it("shows error on non-ok response", async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false })) as jest.Mock;
 
-    render(<PhotoGallery onBack={jest.fn()} />);
+    await renderSettled(<PhotoGallery onBack={jest.fn()} />);
 
     await waitFor(() => {
       expect(

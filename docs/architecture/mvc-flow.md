@@ -1,6 +1,6 @@
 # Component-API Request Flow
 
-This diagram illustrates the request flow in the sunny-stack portfolio application. Unlike traditional MVC, this project uses Next.js 16.2.0 App Router with React Server Components and API Route handlers that fetch data from external APIs.
+This diagram illustrates the request flow in the sunny-stack portfolio application. Unlike traditional MVC, this project uses Next.js 16.5.1 App Router with React Server Components and API Route handlers that fetch data from external APIs.
 
 ## Request Flow Diagram
 
@@ -13,7 +13,7 @@ sequenceDiagram
     participant RSC as React Server Component
     participant Page as Rendered Page
 
-    Note over Browser,Page: Next.js 16.2.0 App Router Architecture
+    Note over Browser,Page: Next.js 16.5.1 App Router Architecture
 
     Browser->>Middleware: HTTP GET Request
     Middleware->>Middleware: Check IP rate limit (30 req/min)
@@ -44,7 +44,7 @@ sequenceDiagram
 
     RSC->>RSC: Render with fetched data
     RSC-->>Page: HTML + Hydration
-    Page-->>Browser: Rendered Page (ISR 1-hour revalidation)
+    Page-->>Browser: Rendered Page (home page: ISR, 1-hour revalidation)
 ```
 
 ## API Route Handlers (Controllers)
@@ -59,7 +59,7 @@ All 10 route handlers follow the same pattern: export an async `GET` function fr
 | `activity/route.ts`           | Multiple APIs       | ActivityStatus       |
 | `spotify/top-track/route.ts`  | Spotify Web API     | SpotifyTopTrack      |
 | `spotify/wrapped/route.ts`    | Spotify Web API     | SpotifyWrappedData   |
-| `steam/route.ts`              | Steam Web API       | SteamGame[]          |
+| `steam/route.ts`              | Steam Web API       | SteamGamesData       |
 | `steam/achievements/route.ts` | Steam Web API       | SteamAchievementData |
 | `docs/route.ts`               | Local filesystem    | DocFile              |
 | `instagram/route.ts`          | Instagram Graph API | InstagramPost[]      |
@@ -94,7 +94,7 @@ Data flows through typed interfaces that enforce structure between the external 
 
 - **No database** -- all data sourced from external APIs at runtime or from static TypeScript data files
 - **No ORM** -- direct `fetch` calls to external APIs with server-side authentication
-- **ISR (Incremental Static Regeneration)** with 1-hour revalidation reduces external API load
-- **Rate limiting** via `src/middleware.ts` protects all `/api/*` routes at 30 requests per minute per IP
-- **Security headers** (CSP, HSTS, X-Frame-Options) applied via middleware
+- **Caching** -- the home page is ISR (1-hour revalidation); API routes cache upstream responses in the Next.js data cache (`next: { revalidate }`, 5 minutes to 1 hour), which caps external API load
+- **Rate limiting** via `src/proxy.ts` (Next.js 16's renamed middleware) limits `/api/*` routes to 30 requests per minute per IP. It is best-effort: counts are per serverless instance
+- **Security headers** (CSP, HSTS, X-Frame-Options) applied to every route via `headers()` in `next.config.ts`
 - **Graceful degradation** -- all API routes return `null` or empty arrays when credentials are missing

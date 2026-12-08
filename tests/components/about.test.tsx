@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderSettled, settle } from "../helpers/settle";
 import "../../tests/helpers/mocks";
 import ProfileCard from "@/components/about/ProfileCard";
 import ContactTable from "@/components/about/ContactTable";
@@ -14,7 +15,7 @@ import GameStats from "@/components/about/GameStats";
 import SectionHeader from "@/components/about/SectionHeader";
 
 describe("SectionHeader", () => {
-  it("renders the title text", () => {
+  it("renders the title text", async () => {
     render(<SectionHeader title="Test Header" />);
     expect(screen.getByText("Test Header")).toBeInTheDocument();
   });
@@ -30,28 +31,28 @@ describe("ProfileCard", () => {
     ) as jest.Mock;
   });
 
-  it("renders the profile name", () => {
-    render(<ProfileCard />);
+  it("renders the profile name", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText("Luka")).toBeInTheDocument();
   });
 
-  it("renders gender as He/Him", () => {
-    render(<ProfileCard />);
+  it("renders gender as He/Him", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText("He/Him")).toBeInTheDocument();
   });
 
-  it("renders dynamically calculated age", () => {
-    render(<ProfileCard />);
+  it("renders dynamically calculated age", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText(/\d+ years old/)).toBeInTheDocument();
   });
 
-  it("renders CA as location", () => {
-    render(<ProfileCard />);
+  it("renders CA as location", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText("CA")).toBeInTheDocument();
   });
 
-  it("renders offline status by default", () => {
-    render(<ProfileCard />);
+  it("renders offline status by default", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText("Offline")).toBeInTheDocument();
   });
 
@@ -70,7 +71,7 @@ describe("ProfileCard", () => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve(null) });
     }) as jest.Mock;
 
-    render(<ProfileCard />);
+    await renderSettled(<ProfileCard />);
 
     await waitFor(() => {
       expect(screen.getByText("Online Now!")).toBeInTheDocument();
@@ -92,20 +93,20 @@ describe("ProfileCard", () => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve(null) });
     }) as jest.Mock;
 
-    render(<ProfileCard />);
+    await renderSettled(<ProfileCard />);
 
     await waitFor(() => {
       expect(screen.getByText(/Last Login: 3\/20\/2026/)).toBeInTheDocument();
     });
   });
 
-  it("renders last login", () => {
-    render(<ProfileCard />);
+  it("renders last login", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText(/Last Login/)).toBeInTheDocument();
   });
 
-  it("shows placeholder icon when no avatar available", () => {
-    render(<ProfileCard />);
+  it("shows placeholder icon when no avatar available", async () => {
+    await renderSettled(<ProfileCard />);
     expect(screen.getByText("NO PHOTO")).toBeInTheDocument();
   });
 
@@ -128,7 +129,7 @@ describe("ProfileCard", () => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve(null) });
     }) as jest.Mock;
 
-    render(<ProfileCard />);
+    await renderSettled(<ProfileCard />);
 
     await waitFor(() => {
       const img = document.querySelector("img");
@@ -147,7 +148,7 @@ describe("ProfileCard", () => {
       }),
     ) as jest.Mock;
 
-    render(<ProfileCard />);
+    await renderSettled(<ProfileCard />);
 
     // Wait for fetch to settle
     await waitFor(() => {
@@ -162,7 +163,7 @@ describe("ProfileCard", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<ProfileCard />);
+    await renderSettled(<ProfileCard />);
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalled();
@@ -171,35 +172,35 @@ describe("ProfileCard", () => {
     expect(screen.getByText("NO PHOTO")).toBeInTheDocument();
   });
 
-  it("calls onViewPics when Pics button is clicked", () => {
+  it("calls onViewPics when Pics button is clicked", async () => {
     const onViewPics = jest.fn();
-    render(<ProfileCard onViewPics={onViewPics} />);
-    fireEvent.click(screen.getByText("Pics"));
+    await renderSettled(<ProfileCard onViewPics={onViewPics} />);
+    await settle(() => fireEvent.click(screen.getByText("Pics")));
     expect(onViewPics).toHaveBeenCalledTimes(1);
   });
 
-  it("renders Pics as a button element", () => {
-    render(<ProfileCard />);
+  it("renders Pics as a button element", async () => {
+    await renderSettled(<ProfileCard />);
     const picsButton = screen.getByText("Pics");
     expect(picsButton.tagName).toBe("BUTTON");
   });
 
-  it("calls onViewVideos when Videos button is clicked", () => {
+  it("calls onViewVideos when Videos button is clicked", async () => {
     const onViewVideos = jest.fn();
-    render(<ProfileCard onViewVideos={onViewVideos} />);
-    fireEvent.click(screen.getByText("Videos"));
+    await renderSettled(<ProfileCard onViewVideos={onViewVideos} />);
+    await settle(() => fireEvent.click(screen.getByText("Videos")));
     expect(onViewVideos).toHaveBeenCalledTimes(1);
   });
 
-  it("renders Videos as a button element", () => {
-    render(<ProfileCard />);
+  it("renders Videos as a button element", async () => {
+    await renderSettled(<ProfileCard />);
     const videosButton = screen.getByText("Videos");
     expect(videosButton.tagName).toBe("BUTTON");
   });
 });
 
 describe("ContactTable", () => {
-  it("renders all 6 social links", () => {
+  it("renders all 6 social links", async () => {
     render(<ContactTable />);
     const labels = ["Instagram", "X", "Bluesky", "YouTube", "GitHub", "Email"];
     for (const label of labels) {
@@ -207,19 +208,19 @@ describe("ContactTable", () => {
     }
   });
 
-  it("renders the section header", () => {
+  it("renders the section header", async () => {
     render(<ContactTable />);
     expect(screen.getByText(/Contacting/)).toBeInTheDocument();
   });
 
-  it("renders links with target _blank", () => {
+  it("renders links with target _blank", async () => {
     render(<ContactTable />);
     const link = screen.getByText("GitHub").closest("a");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("renders email link without target _blank", () => {
+  it("renders email link without target _blank", async () => {
     render(<ContactTable />);
     const emailLink = screen.getByText("Email").closest("a");
     expect(emailLink).toHaveAttribute("href", "mailto:luka@sunny-stack.com");
@@ -228,9 +229,9 @@ describe("ContactTable", () => {
 });
 
 describe("MusicPlayer", () => {
-  it("shows loading state initially", () => {
+  it("shows loading state initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(1);
   });
@@ -251,7 +252,7 @@ describe("MusicPlayer", () => {
       }),
     ) as jest.Mock;
 
-    render(<MusicPlayer />);
+    await renderSettled(<MusicPlayer />);
 
     await waitFor(() => {
       expect(document.querySelector("iframe")).toBeInTheDocument();
@@ -262,7 +263,7 @@ describe("MusicPlayer", () => {
 });
 
 describe("DetailsBox", () => {
-  it("renders all detail rows", () => {
+  it("renders all detail rows", async () => {
     render(<DetailsBox />);
     expect(screen.getByText(/^Status/)).toBeInTheDocument();
     expect(screen.getByText(/^Pets/)).toBeInTheDocument();
@@ -270,14 +271,14 @@ describe("DetailsBox", () => {
     expect(screen.getByText(/^Zodiac Sign/)).toBeInTheDocument();
   });
 
-  it("renders the section header", () => {
+  it("renders the section header", async () => {
     render(<DetailsBox />);
     expect(screen.getByText(/Details/)).toBeInTheDocument();
   });
 });
 
 describe("NetworkBanner", () => {
-  it("renders the professional blurb", () => {
+  it("renders the professional blurb", async () => {
     render(<NetworkBanner />);
     expect(
       screen.getByText(/Self-taught full stack developer/),
@@ -286,15 +287,15 @@ describe("NetworkBanner", () => {
 });
 
 describe("BlogEntry", () => {
-  it("renders the blog section header", () => {
+  it("renders the blog section header", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
     expect(screen.getByText(/Latest Blog Entry/)).toBeInTheDocument();
   });
 
-  it("shows loading skeletons initially", () => {
+  it("shows loading skeletons initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
     const skeletons = document.querySelectorAll(".animate-pulse");
     expect(skeletons.length).toBeGreaterThanOrEqual(2);
   });
@@ -333,7 +334,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByText("https://example.com")).toBeInTheDocument();
@@ -356,7 +357,7 @@ describe("BlogEntry", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(
@@ -373,7 +374,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByText("No posts to display.")).toBeInTheDocument();
@@ -408,7 +409,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       const mention = screen.getByText("@someone");
@@ -446,7 +447,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByText("Cool Article")).toBeInTheDocument();
@@ -481,7 +482,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByText("No Thumb Article")).toBeInTheDocument();
@@ -517,7 +518,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByAltText("Image 1")).toBeInTheDocument();
@@ -560,7 +561,7 @@ describe("BlogEntry", () => {
       }),
     ) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(screen.getByAltText("Image 1")).toBeInTheDocument();
@@ -574,7 +575,7 @@ describe("BlogEntry", () => {
   it("shows error when response is not ok", async () => {
     global.fetch = jest.fn(() => Promise.resolve({ ok: false })) as jest.Mock;
 
-    render(<BlogEntry />);
+    await renderSettled(<BlogEntry />);
 
     await waitFor(() => {
       expect(
@@ -585,17 +586,17 @@ describe("BlogEntry", () => {
 });
 
 describe("BioSections", () => {
-  it("renders About me heading", () => {
+  it("renders About me heading", async () => {
     render(<BioSections />);
     expect(screen.getByText("About me:")).toBeInTheDocument();
   });
 
-  it("renders Who I'd like to meet heading", () => {
+  it("renders Who I'd like to meet heading", async () => {
     render(<BioSections />);
     expect(screen.getByText("Who I'd like to meet:")).toBeInTheDocument();
   });
 
-  it("renders the bio text", () => {
+  it("renders the bio text", async () => {
     render(<BioSections />);
     expect(
       screen.getByText(/I'm Luka\. I'm a little scatterbrained/),
@@ -613,8 +614,8 @@ describe("InterestsTable", () => {
     ) as jest.Mock;
   });
 
-  it("renders interest labels", () => {
-    render(<InterestsTable />);
+  it("renders interest labels", async () => {
+    await renderSettled(<InterestsTable />);
     expect(screen.getByText("General")).toBeInTheDocument();
     expect(screen.getByText("Music")).toBeInTheDocument();
     expect(screen.getByText("Movies")).toBeInTheDocument();
@@ -623,8 +624,8 @@ describe("InterestsTable", () => {
     expect(screen.getByText("Heroes")).toBeInTheDocument();
   });
 
-  it("renders the section header", () => {
-    render(<InterestsTable />);
+  it("renders the section header", async () => {
+    await renderSettled(<InterestsTable />);
     expect(screen.getByText("Interests")).toBeInTheDocument();
   });
 
@@ -645,7 +646,7 @@ describe("InterestsTable", () => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve(null) });
     }) as jest.Mock;
 
-    render(<InterestsTable />);
+    await renderSettled(<InterestsTable />);
 
     await waitFor(() => {
       expect(screen.getByText("indie pop")).toBeInTheDocument();
@@ -659,7 +660,7 @@ describe("InterestsTable", () => {
       Promise.reject(new Error("fail")),
     ) as jest.Mock;
 
-    render(<InterestsTable />);
+    await renderSettled(<InterestsTable />);
 
     await waitFor(() => {
       expect(
@@ -668,8 +669,8 @@ describe("InterestsTable", () => {
     });
   });
 
-  it("renders Heroes badges as static values", () => {
-    render(<InterestsTable />);
+  it("renders Heroes badges as static values", async () => {
+    await renderSettled(<InterestsTable />);
     const badge = screen.getByText("My Wife");
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveStyle({ backgroundColor: "#F97316" });
@@ -677,8 +678,8 @@ describe("InterestsTable", () => {
     expect(screen.getByText("Paul Rudd")).toBeInTheDocument();
   });
 
-  it("renders General interests as orange badges", () => {
-    render(<InterestsTable />);
+  it("renders General interests as orange badges", async () => {
+    await renderSettled(<InterestsTable />);
     const badge = screen.getByText("Cooking");
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveStyle({ backgroundColor: "#E67E22" });
@@ -686,8 +687,8 @@ describe("InterestsTable", () => {
     expect(screen.getByText("Coding")).toBeInTheDocument();
   });
 
-  it("renders Movies as red badges", () => {
-    render(<InterestsTable />);
+  it("renders Movies as red badges", async () => {
+    await renderSettled(<InterestsTable />);
     const badge = screen.getByText("Mean Girls");
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveStyle({ backgroundColor: "#E74C3C" });
@@ -695,8 +696,8 @@ describe("InterestsTable", () => {
     expect(screen.getByText("Troll 2")).toBeInTheDocument();
   });
 
-  it("renders Television as purple badges", () => {
-    render(<InterestsTable />);
+  it("renders Television as purple badges", async () => {
+    await renderSettled(<InterestsTable />);
     const badge = screen.getByText("One Piece");
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveStyle({ backgroundColor: "#9B59B6" });
@@ -704,8 +705,8 @@ describe("InterestsTable", () => {
     expect(screen.getByText("Frieren")).toBeInTheDocument();
   });
 
-  it("renders Books as blue badges", () => {
-    render(<InterestsTable />);
+  it("renders Books as blue badges", async () => {
+    await renderSettled(<InterestsTable />);
     const badge = screen.getByText("House of Leaves");
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveStyle({ backgroundColor: "#3498DB" });
@@ -755,19 +756,19 @@ describe("TopEight (Game Grid)", () => {
     }) as jest.Mock;
   });
 
-  it("renders heading", () => {
-    render(<TopEight />);
+  it("renders heading", async () => {
+    await renderSettled(<TopEight />);
     expect(screen.getByText(/Top 8 Games/)).toBeInTheDocument();
   });
 
-  it("shows loading state initially", () => {
+  it("shows loading state initially", async () => {
     global.fetch = jest.fn(() => new Promise(() => {})) as jest.Mock;
-    render(<TopEight />);
+    await renderSettled(<TopEight />);
     expect(screen.getByText("Loading...")).toBeInTheDocument();
   });
 
   it("renders game names after successful fetch", async () => {
-    render(<TopEight />);
+    await renderSettled(<TopEight />);
     await waitFor(() => {
       expect(screen.getByText("Counter-Strike 2")).toBeInTheDocument();
     });
@@ -777,11 +778,13 @@ describe("TopEight (Game Grid)", () => {
 
   it("calls onViewGame when a game is clicked", async () => {
     const onViewGame = jest.fn();
-    render(<TopEight onViewGame={onViewGame} />);
+    await renderSettled(<TopEight onViewGame={onViewGame} />);
     await waitFor(() => {
       expect(screen.getByText("Dota 2")).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByText("Dota 2").closest("button")!);
+    await settle(() =>
+      fireEvent.click(screen.getByText("Dota 2").closest("button")!),
+    );
     expect(onViewGame).toHaveBeenCalledWith(mockGames.games[1]);
   });
 
@@ -789,7 +792,7 @@ describe("TopEight (Game Grid)", () => {
     global.fetch = jest.fn(() =>
       Promise.reject(new Error("Network error")),
     ) as jest.Mock;
-    render(<TopEight />);
+    await renderSettled(<TopEight />);
     await waitFor(() => {
       expect(screen.getByText("Unable to load Steam data")).toBeInTheDocument();
     });
@@ -841,28 +844,28 @@ describe("GameStats", () => {
     }) as jest.Mock;
   });
 
-  it("renders game name and back button", () => {
+  it("renders game name and back button", async () => {
     const onBack = jest.fn();
-    render(<GameStats game={mockGame} onBack={onBack} />);
+    await renderSettled(<GameStats game={mockGame} onBack={onBack} />);
     expect(screen.getByText("Counter-Strike 2")).toBeInTheDocument();
     expect(screen.getByText("Back to Profile")).toBeInTheDocument();
   });
 
-  it("calls onBack when back button is clicked", () => {
+  it("calls onBack when back button is clicked", async () => {
     const onBack = jest.fn();
-    render(<GameStats game={mockGame} onBack={onBack} />);
-    fireEvent.click(screen.getByText("Back to Profile"));
+    await renderSettled(<GameStats game={mockGame} onBack={onBack} />);
+    await settle(() => fireEvent.click(screen.getByText("Back to Profile")));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it("shows playtime stats", async () => {
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     expect(screen.getByText("Total Playtime")).toBeInTheDocument();
     expect(screen.getByText("234.0 hrs")).toBeInTheDocument();
   });
 
   it("fetches and shows achievement progress bar", async () => {
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     await waitFor(() => {
       expect(screen.getByText("2 / 5")).toBeInTheDocument();
     });
@@ -870,7 +873,7 @@ describe("GameStats", () => {
   });
 
   it("displays earned achievement names and descriptions", async () => {
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     await waitFor(() => {
       expect(screen.getByText("First Blood")).toBeInTheDocument();
     });
@@ -880,7 +883,7 @@ describe("GameStats", () => {
   });
 
   it("displays achievement icons", async () => {
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     await waitFor(() => {
       expect(screen.getByText("First Blood")).toBeInTheDocument();
     });
@@ -893,14 +896,14 @@ describe("GameStats", () => {
     expect(achIcons).toHaveLength(2);
   });
 
-  it("shows recently played indicator", () => {
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+  it("shows recently played indicator", async () => {
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     expect(screen.getByText("Played recently")).toBeInTheDocument();
   });
 
-  it("shows not played recently for inactive game", () => {
+  it("shows not played recently for inactive game", async () => {
     const inactiveGame = { ...mockGame, recentlyPlayed: false };
-    render(<GameStats game={inactiveGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={inactiveGame} onBack={jest.fn()} />);
     expect(screen.getByText("Not played recently")).toBeInTheDocument();
   });
 
@@ -911,7 +914,7 @@ describe("GameStats", () => {
         json: () => Promise.resolve(null),
       }),
     ) as jest.Mock;
-    render(<GameStats game={mockGame} onBack={jest.fn()} />);
+    await renderSettled(<GameStats game={mockGame} onBack={jest.fn()} />);
     await waitFor(() => {
       expect(screen.getByText("No achievements")).toBeInTheDocument();
     });

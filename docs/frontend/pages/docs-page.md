@@ -15,7 +15,8 @@ An interactive documentation viewer with sidebar file tree navigation, breadcrum
 - **Type:** Async Server Component (no `"use client"` directive on page.tsx)
 - **Initial Data:** File tree and content read server-side via `getDocTree()` and `getDocContent()` from `src/lib/docs.ts`
 - **Dynamic Metadata:** `generateMetadata()` produces per-file titles (e.g., "Getting Started — sunny-stack.com Docs")
-- **Subsequent Navigation:** Client-side fetch to `/api/docs?path={filePath}` + `router.push` for URL updates
+- **Subsequent Navigation:** Client-side fetch to `/api/docs?path={filePath}` + `window.history.pushState` for URL updates (no server re-render, so each click loads the file once)
+- **Back/Forward:** a `popstate` listener reads `?file=` from the restored URL and loads that file
 
 ## Data Flow
 
@@ -36,8 +37,13 @@ Server (page.tsx):
 
 Client navigation:
   User clicks file in sidebar
+    -> history.pushState('/docs?file={filePath}')
     -> fetch /api/docs?path={filePath}
-    -> router.push('/docs?file={filePath}')
+    -> update content state (only if no newer request started)
+
+  Browser back/forward (popstate)
+    -> read ?file= from location (default README.md)
+    -> fetch /api/docs?path={filePath}
     -> update content state
 ```
 
@@ -80,21 +86,32 @@ Produces per-file titles by parsing the file path:
 - `/docs` → "Readme — sunny-stack.com Docs"
 - `/docs?file=docs/guides/getting-started.md` → "Getting Started — sunny-stack.com Docs"
 
-### File Navigation (DocsClient.loadFile)
+### File Navigation (DocsClient.loadFile / showFile)
 
 ```typescript
-const loadFile = useCallback((filePath: string) => {
+// Fetch and display a doc; ignores responses from superseded requests
+const showFile = useCallback((filePath: string) => {
+  const requestId = ++latestRequest.current;
   setCurrentPath(filePath);
   setLoading(true);
   setSidebarOpen(false);
-  router.push(`/docs?file=${encodeURIComponent(filePath)}`, { scroll: false });
   fetch(`/api/docs?path=${encodeURIComponent(filePath)}`)
     .then(...)
-    .catch(...);
-}, [router]);
+    .then((nextContent) => {
+      if (requestId !== latestRequest.current) return;
+      setContent(nextContent);
+      setLoading(false);
+    });
+}, []);
+
+// Sidebar click: update the URL, then show the file
+const loadFile = useCallback((filePath: string) => {
+  window.history.pushState(null, "", `/docs?file=${encodeURIComponent(filePath)}`);
+  showFile(filePath);
+}, [showFile]);
 ```
 
-Updates the URL via `router.push` (enabling direct URL sharing and browser back/forward) and fetches content from the API route for client-side navigation.
+Updates the URL with the History API, which keeps direct URL sharing working without a server round trip. `router.push` would re-render the server page and load the same doc a second time. A `popstate` listener handles browser back/forward by loading the file named in the restored URL.
 
 ### Breadcrumb Generation
 
@@ -132,5 +149,4 @@ md:grid-cols-[260px_1fr]
 - `@/components/docs/DocsClient` -- client wrapper component
 - `@/components/docs/DocNav` -- `DocNav` component + `buildSections()` utility
 - `@/components/docs/MarkdownRenderer` -- Markdown content renderer
-- `next/navigation` -- `useRouter` (for URL updates on navigation)
 - `lucide-react` -- `ChevronRight`, `Menu`, `X` icons

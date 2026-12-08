@@ -93,6 +93,22 @@ null
 
 30 requests per minute per IP address. Enforced by `src/proxy.ts`. Returns 429 Too Many Requests with `Retry-After` header when exceeded.
 
+The limiter is **best-effort**: counts live in an in-memory `Map`, so each serverless instance keeps its own counts and the limit is not shared across instances or cold starts. Upstream API load is capped separately by caching (see [Caching](#caching)).
+
+## Caching
+
+Each route caches its upstream (third-party) responses in the Next.js data cache via `fetch(url, { next: { revalidate } })`:
+
+| Route                                            | Revalidate |
+| ------------------------------------------------ | ---------- |
+| `/api/activity`                                  | 5 minutes  |
+| `/api/bluesky`                                   | 10 minutes |
+| `/api/github`, `/api/instagram`, `/api/youtube`  | 1 hour     |
+| `/api/spotify/top-track`, `/api/spotify/wrapped` | 1 hour     |
+| `/api/steam`, `/api/steam/achievements`          | 1 hour     |
+
+The Spotify OAuth token request is never cached; the access token is cached in memory until shortly before it expires. Next.js only stores `200` responses, so an upstream failure is not cached: the route returns its fallback (`null` / `[]`) for that request and retries upstream on the next one.
+
 Rate limit response:
 
 ```json
@@ -360,6 +376,8 @@ Returns achievement data for a specific Steam game, including earned achievement
 
 **Response:** `SteamAchievementData | null`
 
+A missing or non-numeric `appid` does not produce a 400. Like every other route, it returns `200` with `null`.
+
 ```json
 {
   "achieved": 45,
@@ -495,13 +513,13 @@ Returns the 5 most recent Instagram image posts (filters out videos and carousel
 
 ### Common Errors
 
-| Code | Condition                     | Response                                                                   |
-| ---- | ----------------------------- | -------------------------------------------------------------------------- |
-| 200  | Success (data returned)       | Endpoint-specific JSON data                                                |
-| 200  | Success (graceful fallback)   | `null` or `[]` when credentials missing or external API fails              |
-| 400  | Missing or invalid parameters | `{ "error": "..." }` (only from `/api/docs` and `/api/steam/achievements`) |
-| 404  | File not found                | `{ "error": "File not found" }` (only from `/api/docs`)                    |
-| 429  | Rate limit exceeded           | `{ "error": "Too many requests" }` with `Retry-After` header               |
+| Code | Condition                     | Response                                                      |
+| ---- | ----------------------------- | ------------------------------------------------------------- |
+| 200  | Success (data returned)       | Endpoint-specific JSON data                                   |
+| 200  | Success (graceful fallback)   | `null` or `[]` when credentials missing or external API fails |
+| 400  | Missing or invalid parameters | `{ "error": "..." }` (only from `/api/docs`)                  |
+| 404  | File not found                | `{ "error": "File not found" }` (only from `/api/docs`)       |
+| 429  | Rate limit exceeded           | `{ "error": "Too many requests" }` with `Retry-After` header  |
 
 ---
 

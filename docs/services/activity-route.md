@@ -47,7 +47,7 @@ Each returns `Promise<string | null>` (ISO 8601 timestamp or null):
 
 1. **`getGitHubLastActivity()`** - GitHub GraphQL query for most recently pushed repository timestamp
 2. **`getBlueskyLastActivity()`** - AT Protocol public API, fetches latest post's `createdAt`
-3. **`getInstagramLastActivity()`** - Instagram Graph API, fetches most recent media `timestamp`
+3. **`getInstagramLastActivity()`** - Instagram Graph API, fetches most recent media `timestamp` (token sent in an `Authorization: Bearer` header, never in the URL)
 4. **`getYouTubeLastActivity()`** - YouTube Data API v3, 2-step: channel lookup -> uploads playlist -> latest video `publishedAt`
 
 ### Aggregation Logic
@@ -75,7 +75,7 @@ Individual platform errors are silently caught and return `null` without affecti
 
 - **External APIs:** GitHub GraphQL, Bluesky AT Protocol, Instagram Graph API, YouTube Data API v3
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"` on all fetches
+- **Caching:** `next: { revalidate: 300 }` on all fetches (Next.js data cache, 5 minutes)
 
 ## Usage
 

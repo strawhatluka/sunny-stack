@@ -28,17 +28,24 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Scope /api/docs file tracing to only docs/ and root .md files.
-  // The route uses dynamic fs operations (readdirSync, readFileSync) which
-  // causes Turbopack NFT to trace the entire project. This limits the trace
-  // to the directories that route actually reads from.
-  // Note: The /docs page route fetches from /api/docs instead of reading fs
-  // directly, because outputFileTracingIncludes has unreliable support for
-  // App Router page routes on Vercel (see vercel/next.js#55228).
+  // Don't let `next dev` / `next build` generate or rewrite AGENTS.md.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+  // Scope file tracing for the two routes that read markdown at request time
+  // (the /docs page for the initial render, /api/docs for client navigation).
+  // src/lib/docs.ts uses dynamic fs operations (readdirSync, readFileSync),
+  // which would otherwise make the tracer include the entire project; this
+  // limits each trace to the docs/ folder and root .md files.
+  // If /docs ever renders empty on Vercel, page-route tracing has regressed
+  // (see vercel/next.js#55228); check the preview deploy before shipping.
   outputFileTracingIncludes: {
+    "/docs": ["./docs/**/*", "./README.md", "./CHANGELOG.md"],
     "/api/docs": ["./docs/**/*", "./README.md", "./CHANGELOG.md"],
   },
   outputFileTracingExcludes: {
+    "/docs": ["./src/**/*", "./.git/**/*", "./tests/**/*"],
     "/api/docs": ["./src/**/*", "./.git/**/*", "./tests/**/*"],
   },
   async headers() {

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "../../../tests/helpers/mocks";
 
 // Mock ESM-only dependencies
@@ -176,7 +176,7 @@ describe("createMarkdownComponents", () => {
 
   // --- Mermaid diagram ---
 
-  it("renders MermaidDiagram for mermaid-diagram element with base64 code", () => {
+  it("renders MermaidDiagram for mermaid-diagram element with base64 code", async () => {
     const C = getComponents();
     const component = C["mermaid-diagram"];
     const chart = btoa("graph TD\n  A-->B");
@@ -185,6 +185,11 @@ describe("createMarkdownComponents", () => {
     );
     // MermaidDiagram initially shows loading state
     expect(container.textContent).toContain("Rendering diagram...");
+
+    // ...then swaps in the rendered SVG once mermaid.render resolves
+    await waitFor(() => {
+      expect(container.textContent).not.toContain("Rendering diagram...");
+    });
   });
 
   it("returns null for mermaid-diagram without data-chart", () => {

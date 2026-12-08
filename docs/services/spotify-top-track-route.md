@@ -85,7 +85,7 @@ Contains `id`, `name`, `artists: SpotifyArtist[]`, `album` (with `name` and `ima
 - **Shared Module:** `../token` (`hasSpotifyCredentials`, `getSpotifyAccessToken`)
 - **External API:** Spotify Web API (`api.spotify.com/v1/me/top/tracks`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 

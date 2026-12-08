@@ -352,8 +352,8 @@ Spotify token refresh error: ...
 ### Production Optimizations
 
 1. **Security Headers:** CSP, HSTS, X-Frame-Options are configured in `next.config.ts`
-2. **Rate Limiting:** 30 requests per minute per IP address via `src/middleware.ts`
-3. **ISR Revalidation:** Pages use ISR with 1-hour revalidation for efficient caching
+2. **Rate Limiting:** 30 requests per minute per IP address via `src/proxy.ts` (best-effort: counts are per serverless instance)
+3. **Caching:** The home page uses ISR with 1-hour revalidation; API routes cache upstream responses in the Next.js data cache for 5 minutes to 1 hour
 4. **Image Optimization:** Next.js automatic image optimization for remote images
 5. **Compression:** Enabled by default in Next.js production builds
 
@@ -417,7 +417,7 @@ The application does not expose a dedicated `/health` endpoint. To verify the de
 1. Check Vercel Analytics for function execution times
 2. Review external API response times (some APIs may be slow)
 3. Monitor rate limit hits in logs
-4. Verify ISR revalidation is working (pages should cache for 1 hour)
+4. Verify caching is working: the build output should list `/` as static with `Revalidate 1h`, and repeated API calls within the TTL should not reach the upstream service
 
 ---
 
@@ -426,7 +426,7 @@ The application does not expose a dedicated `/health` endpoint. To verify the de
 - [x] All secrets in environment variables (not in code)
 - [x] HTTPS enabled (Vercel provides automatic SSL)
 - [x] Security headers configured (CSP, HSTS, X-Frame-Options)
-- [x] Rate limiting enabled (30 req/min per IP)
+- [x] Rate limiting enabled (30 req/min per IP, per instance)
 - [x] Input validation implemented (docs path, steam appid)
 - [x] Path traversal protection in docs route
 - [x] No sensitive data exposed in API responses

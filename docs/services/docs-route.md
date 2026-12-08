@@ -118,11 +118,11 @@ The `MarkdownRenderer` component detects these custom elements (via `rehype-raw`
 Used by `DocsClient` for client-side file navigation after the initial server render. The `/docs` page itself reads files directly via `src/lib/docs.ts` at request time.
 
 ```typescript
-// Fetch file tree (used by DocsClient on client-side navigation)
+// Fetch file tree
 const treeRes = await fetch("/api/docs?list=true");
 const { files } = await treeRes.json();
 
-// Fetch specific file
+// Fetch specific file (what DocsClient does on each sidebar click and back/forward)
 const contentRes = await fetch("/api/docs?path=docs/api/README.md");
 const { content } = await contentRes.json();
 ```

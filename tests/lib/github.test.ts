@@ -202,6 +202,20 @@ describe("fetchGitHubData", () => {
     );
   });
 
+  it("caches the GraphQL response for 1 hour (ISR)", async () => {
+    process.env.GITHUB_TOKEN = "my-secret-token";
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => MOCK_API_RESPONSE,
+    });
+
+    await fetchGitHubData();
+
+    const options = mockFetch.mock.calls[0][1];
+    expect(options.next).toEqual({ revalidate: 3600 });
+    expect(options.cache).toBeUndefined();
+  });
+
   it("aggregates star counts across repos", async () => {
     process.env.GITHUB_TOKEN = "test-token";
     mockFetch.mockResolvedValueOnce({

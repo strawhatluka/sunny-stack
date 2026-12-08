@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
+
 export interface SteamGame {
   appid: number;
   name: string;
@@ -30,7 +33,9 @@ export async function GET() {
   try {
     const url = `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${apiKey}&steamid=${steamId}&include_appinfo=1&include_played_free_games=1&format=json`;
 
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
 
     if (!response.ok) {
       console.error("Steam API error:", response.status);
@@ -53,7 +58,9 @@ export async function GET() {
       top8.map(async (game) => {
         try {
           const detailsUrl = `https://store.steampowered.com/api/appdetails?appids=${game.appid}&filters=basic`;
-          const res = await fetch(detailsUrl, { cache: "no-store" });
+          const res = await fetch(detailsUrl, {
+            next: { revalidate: REVALIDATE_SECONDS },
+          });
           if (!res.ok) return "";
           const details = await res.json();
           return details?.[String(game.appid)]?.data?.header_image ?? "";

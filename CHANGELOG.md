@@ -9,9 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update `README.md` and documentation files across `docs/` to reflect best-effort IP-based rate limiting via `src/proxy.ts` and Next.js data caching for upstream API responses.
+- Update `next.config.ts` to configure file tracing and bundle markdown files for the `/docs` route.
+- Update dependency version for `jest-environment-jsdom` in `package.json` and `package-lock.json`.
+- Update API route handlers in `src/app/api/` (`activity`, `bluesky`, `github`, `instagram`, `spotify/top-track`, `spotify/wrapped`, `steam`, `steam/achievements`, `youtube`) and `src/lib/github.ts` to replace `cache: "no-store"` with Next.js data cache revalidation (`next: { revalidate: ... }`).
+- Update `src/app/docs/page.tsx` and `src/components/docs/DocsClient.tsx` to read markdown content directly via server-side helpers and manage client-side navigation state with request tracking and `history.pushState`.
 - Update copyright holder name to "Luka D Newgate" in `LICENSE` and `README.md`.
 - Update developer name references, titles, labels, metadata, and tests from "Luka Fagundes" to "Luka D Newgate" across documentation files, app layouts, metadata configurations, components, and test suites.
 - Update Babel dependencies and sub-dependencies in `package-lock.json`.
+
+### Added
+
+- Add `tests/api/caching.test.ts` to test upstream response caching configurations across API routes.
+- Add `tests/helpers/settle.ts` to provide async settlement helper functions for test suites.
+- Add `tests/pages/docs.test.tsx` to test the server-rendered documentation page behavior and content loading.
 
 ## [3.0.8] - 2026-04-13
 

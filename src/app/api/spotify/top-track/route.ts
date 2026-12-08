@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+
+/** Upstream responses are cached in Next's data cache for 1 hour. */
+const REVALIDATE_SECONDS = 3600;
 import { getSpotifyAccessToken, hasSpotifyCredentials } from "../token";
 
 export interface SpotifyTopTrack {
@@ -48,7 +51,7 @@ export async function GET() {
       "https://api.spotify.com/v1/me/top/tracks?time_range=medium_term&limit=1",
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-        cache: "no-store",
+        next: { revalidate: REVALIDATE_SECONDS },
       },
     );
 

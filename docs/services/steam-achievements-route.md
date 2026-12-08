@@ -114,7 +114,7 @@ A `Map<string, SchemaAchievement>` is built from the schema response for O(1) lo
   - `api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1`
   - `api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2`
 - **Next.js:** `NextRequest`, `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"` on all fetches
+- **Caching:** `next: { revalidate: 3600 }` on all fetches (Next.js data cache, 1 hour)
 
 ## Usage
 

@@ -87,7 +87,7 @@ The API fetches 50 posts to ensure enough IMAGE posts remain after filtering out
 
 - **External API:** Instagram Graph API (`graph.instagram.com/me/media`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 

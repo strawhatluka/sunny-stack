@@ -158,4 +158,4 @@ flowchart LR
 - **Server Components** are the default -- used for data fetching and static rendering
 - **Client Components** are used only where interactivity is required (games, galleries, players, navigation)
 - **No client-side state library** -- data flows via props from server components
-- **ISR (1-hour revalidation)** for pages that fetch from external APIs
+- **ISR (1-hour revalidation)** for the home page, the only server-rendered page that fetches from an external API (GitHub); `/about` widgets fetch client-side from cached API routes

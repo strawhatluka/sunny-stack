@@ -78,7 +78,7 @@ query GitHubProfileCard($username: String!) {
 
 - **External API:** GitHub GraphQL API (`https://api.github.com/graphql`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 

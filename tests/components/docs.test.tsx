@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 // Note: we provide our own next/navigation mock below (not using helpers/mocks)
 
 // Mock react-markdown to render children as plain text
@@ -218,13 +224,100 @@ describe("DocsClient", () => {
       return btn!;
     });
 
+    const pushState = jest.spyOn(window.history, "pushState");
     fireEvent.click(setupBtn);
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith(
-        "/docs?file=docs%2Fguides%2Fsetup.md",
-        { scroll: false },
+      expect(screen.getByTestId("markdown-content").textContent).toBe(
+        "# Other file",
       );
     });
+
+    // URL updated via the History API: no router navigation, so the server
+    // page is not re-rendered and the doc is fetched exactly once.
+    expect(pushState).toHaveBeenCalledTimes(1);
+    expect(pushState).toHaveBeenCalledWith(
+      null,
+      "",
+      "/docs?file=docs%2Fguides%2Fsetup.md",
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledWith(
+      "/api/docs?path=docs%2Fguides%2Fsetup.md",
+    );
+    pushState.mockRestore();
+  });
+
+  it("loads the matching doc on browser back/forward", async () => {
+    renderDocsClient();
+    mockFetch.mockImplementation(async (url: string) => ({
+      json: async () => ({ content: `content of ${url}` }),
+    }));
+
+    // Simulate the browser restoring an earlier history entry
+    window.history.replaceState(null, "", "/docs?file=docs%2FREADME.md");
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("markdown-content").textContent).toBe(
+        "content of /api/docs?path=docs%2FREADME.md",
+      );
+    });
+    expect(
+      screen.getByRole("navigation", { name: /breadcrumb/i }),
+    ).toHaveTextContent(/README/);
+
+    // No ?file= param means the default README
+    window.history.replaceState(null, "", "/docs");
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenLastCalledWith("/api/docs?path=README.md");
+    });
+  });
+
+  it("ignores a slow response that arrives after a newer navigation", async () => {
+    renderDocsClient();
+    let resolveSlow!: (value: unknown) => void;
+    mockFetch
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (resolveSlow = resolve)),
+      )
+      .mockImplementationOnce(async () => ({
+        json: async () => ({ content: "# Newest" }),
+      }));
+
+    window.history.replaceState(null, "", "/docs?file=docs%2FREADME.md");
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    window.history.replaceState(null, "", "/docs?file=README.md");
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("markdown-content").textContent).toBe(
+        "# Newest",
+      );
+    });
+
+    // The first (older) request finally resolves; it must not win.
+    await act(async () => {
+      resolveSlow({ json: async () => ({ content: "# Stale" }) });
+    });
+    expect(screen.getByTestId("markdown-content").textContent).toBe("# Newest");
+  });
+
+  it("stops listening for popstate after unmount", () => {
+    const { unmount } = renderDocsClient();
+    unmount();
+
+    window.dispatchEvent(new PopStateEvent("popstate"));
+
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("expands and collapses a section", async () => {

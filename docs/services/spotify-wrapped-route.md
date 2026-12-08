@@ -102,7 +102,7 @@ The `year` field is set to `new Date().getFullYear()` at response time.
 - **Shared Module:** `../token` (`hasSpotifyCredentials`, `getSpotifyAccessToken`)
 - **External API:** Spotify Web API (`/me/top/tracks`, `/me/top/artists`)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"`
+- **Caching:** `next: { revalidate: 3600 }` (Next.js data cache, 1 hour)
 
 ## Usage
 

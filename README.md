@@ -2,9 +2,9 @@
 
 A personal developer portfolio website built with Next.js 16, React 19, and Tailwind CSS v4. Aggregates activity from GitHub, Bluesky, Instagram, YouTube, Spotify, and Steam into a unified, interactive experience.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.0-black)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.4-61DAFB)](https://react.dev/)
-[![Tests](https://img.shields.io/badge/Tests-445%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-467%20passing-brightgreen)]()
 [![Coverage](https://img.shields.io/badge/Coverage-90%25-brightgreen)]()
 [![License](https://img.shields.io/badge/License-CC--BY--NC--4.0-blue)](LICENSE)
 
@@ -16,11 +16,11 @@ A personal developer portfolio website built with Next.js 16, React 19, and Tail
 - **Server Components** - Built on Next.js App Router with React Server Components for optimal performance
 - **10 API Endpoints** - RESTful API layer across 8 resource groups with graceful fallbacks
 - **Interactive 404 Page** - A playable Zoro-themed game when users hit a missing page
-- **Rate Limiting** - IP-based rate limiting (30 req/min) via middleware with security headers (CSP, HSTS)
-- **ISR Caching** - Incremental Static Regeneration with 1-hour revalidation for external API data
+- **Rate Limiting** - Best-effort IP-based rate limiting (30 req/min per serverless instance) via `src/proxy.ts`, plus security headers (CSP, HSTS)
+- **Caching** - Home page uses ISR with 1-hour revalidation; API routes cache upstream responses in the Next.js data cache for 5 minutes to 1 hour
 - **Documentation Viewer** - Server-rendered `/docs` page with 3-level collapsible sidebar, breadcrumbs, per-file URLs, and client-side Mermaid diagram rendering
 - **SEO Optimized** - Per-page metadata, Open Graph tags, Twitter Cards, Person JSON-LD schema, sitemap, and robots.txt
-- **90% Test Coverage** - 445 tests across 47 suites with enforced coverage thresholds
+- **90% Test Coverage** - 467 tests across 50 suites with enforced coverage thresholds
 
 ---
 
@@ -78,7 +78,7 @@ sunny-stack follows a **Next.js App Router** architecture with Server Components
 - **Frontend:** React 19.2.4 with Server Components, Tailwind CSS v4, Framer Motion
 - **API Layer:** 10 GET endpoints across 8 resource groups (GitHub, Bluesky, Instagram, YouTube, Spotify, Steam, Docs, Activity)
 - **External Integrations:** GitHub GraphQL, Bluesky AT Protocol, Instagram Graph API, YouTube Data API v3, Spotify Web API, Steam Web API
-- **Security:** Rate limiting (30 req/min/IP), CSP headers, HSTS, input validation
+- **Security:** Best-effort rate limiting (30 req/min/IP per instance), CSP headers, HSTS, input validation
 
 For detailed diagrams, see:
 

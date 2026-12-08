@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ChevronRight, Menu, X } from "lucide-react";
 import DocNav, { buildSections } from "@/components/docs/DocNav";
 import type { DocFile } from "@/lib/docs";
@@ -19,34 +18,54 @@ export default function DocsClient({
   initialContent,
 }: DocsClientProps) {
   const sections = useMemo(() => buildSections(files), [files]);
-  const router = useRouter();
   const [currentPath, setCurrentPath] = useState(initialPath);
   const [content, setContent] = useState(initialContent);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Only the most recent request may update content, so a slow response for
+  // an earlier click (or history step) can't overwrite a newer one.
+  const latestRequest = useRef(0);
+
+  const showFile = useCallback((filePath: string) => {
+    const requestId = ++latestRequest.current;
+    setCurrentPath(filePath);
+    setLoading(true);
+    setSidebarOpen(false);
+
+    fetch(`/api/docs?path=${encodeURIComponent(filePath)}`)
+      .then((res) => res.json())
+      .then((data) => data.content ?? "File not found.")
+      .catch(() => "Failed to load file.")
+      .then((nextContent: string) => {
+        if (requestId !== latestRequest.current) return;
+        setContent(nextContent);
+        setLoading(false);
+      });
+  }, []);
 
   const loadFile = useCallback(
     (filePath: string) => {
-      setCurrentPath(filePath);
-      setLoading(true);
-      setSidebarOpen(false);
-      router.push(`/docs?file=${encodeURIComponent(filePath)}`, {
-        scroll: false,
-      });
-
-      fetch(`/api/docs?path=${encodeURIComponent(filePath)}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setContent(data.content ?? "File not found.");
-          setLoading(false);
-        })
-        .catch(() => {
-          setContent("Failed to load file.");
-          setLoading(false);
-        });
+      // Update the URL without a router navigation: router.push would
+      // re-render the server page and load the same doc a second time.
+      window.history.pushState(
+        null,
+        "",
+        `/docs?file=${encodeURIComponent(filePath)}`,
+      );
+      showFile(filePath);
     },
-    [router],
+    [showFile],
   );
+
+  // Browser back/forward: show the doc named in the restored URL.
+  useEffect(() => {
+    const onPopState = () => {
+      const file = new URLSearchParams(window.location.search).get("file");
+      showFile(file ?? "README.md");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [showFile]);
 
   return (
     <main

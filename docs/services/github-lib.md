@@ -181,7 +181,7 @@ const totalStars = repos.reduce((sum, r) => sum + r.stargazerCount, 0);
 
 - **External API:** GitHub GraphQL API (`https://api.github.com/graphql`)
 - **No Next.js imports** -- this is a pure utility module
-- **Caching:** `cache: "no-store"` on the fetch call
+- **Caching:** `next: { revalidate: 3600 }` on the fetch call, matching the home page's `revalidate = 3600` so `/` is statically rendered and regenerated hourly (ISR)
 
 ## Usage
 

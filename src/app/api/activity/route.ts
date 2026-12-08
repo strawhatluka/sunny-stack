@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 5 minutes. */
+const REVALIDATE_SECONDS = 300;
+
 export interface ActivityStatus {
   lastActivityAt: string | null;
   isOnline: boolean;
@@ -35,7 +38,7 @@ async function getGitHubLastActivity(): Promise<string | null> {
         query: GITHUB_QUERY,
         variables: { username: GITHUB_USERNAME },
       }),
-      cache: "no-store",
+      next: { revalidate: REVALIDATE_SECONDS },
     });
 
     if (!res.ok) return null;
@@ -53,7 +56,7 @@ async function getBlueskyLastActivity(): Promise<string | null> {
 
   try {
     const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(handle)}&limit=1&filter=posts_no_replies`;
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
     if (!res.ok) return null;
     const json = await res.json();
     return json.feed?.[0]?.post?.record?.createdAt ?? null;
@@ -67,8 +70,11 @@ async function getInstagramLastActivity(): Promise<string | null> {
   if (!token) return null;
 
   try {
-    const url = `https://graph.instagram.com/me/media?fields=timestamp&access_token=${token}&limit=1`;
-    const res = await fetch(url, { cache: "no-store" });
+    const url = "https://graph.instagram.com/me/media?fields=timestamp&limit=1";
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
     if (!res.ok) return null;
     const json = await res.json();
     return json.data?.[0]?.timestamp ?? null;
@@ -85,7 +91,9 @@ async function getYouTubeLastActivity(): Promise<string | null> {
   try {
     // Get uploads playlist
     const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${channelId}&key=${apiKey}`;
-    const channelRes = await fetch(channelUrl, { cache: "no-store" });
+    const channelRes = await fetch(channelUrl, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
     if (!channelRes.ok) return null;
 
     const channelData = await channelRes.json();
@@ -95,7 +103,9 @@ async function getYouTubeLastActivity(): Promise<string | null> {
 
     // Get most recent video
     const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${uploadsPlaylistId}&maxResults=1&key=${apiKey}`;
-    const playlistRes = await fetch(playlistUrl, { cache: "no-store" });
+    const playlistRes = await fetch(playlistUrl, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
     if (!playlistRes.ok) return null;
 
     const playlistData = await playlistRes.json();

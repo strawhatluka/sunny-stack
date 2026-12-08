@@ -60,7 +60,7 @@ A `Set` of app IDs to exclude from results:
 3. Sorts by `playtime_forever` descending
 4. Takes the top 8
 5. Fetches header images in parallel from `store.steampowered.com/api/appdetails` (one request per game)
-6. Maps to `SteamGame[]` with computed `recentlyPlayed` flag
+6. Maps to `SteamGame[]` with computed `recentlyPlayed` flag, returned wrapped as `{ games: SteamGame[] }` (`SteamGamesData`)
 
 ### Header Image Fetch
 
@@ -81,7 +81,7 @@ Each game's header image is fetched individually from the Steam Store API with `
   - `api.steampowered.com/IPlayerService/GetOwnedGames/v1` (game list)
   - `store.steampowered.com/api/appdetails` (header images)
 - **Next.js:** `NextResponse` from `next/server`
-- **Caching:** `cache: "no-store"` on all fetches
+- **Caching:** `next: { revalidate: 3600 }` on all fetches (Next.js data cache, 1 hour)
 
 ## Usage
 

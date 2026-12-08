@@ -93,6 +93,12 @@ Headers:
 
 - `Retry-After: {seconds}` -- Seconds until the rate limit window resets
 
+## Limitations
+
+The limiter is **best-effort**. Counts live in a module-level `Map`, so on Vercel each serverless instance keeps its own counts, and a cold start resets them. A client whose requests land on several instances can exceed 30 requests per minute overall. Upstream API quotas are protected separately: every API route caches its upstream responses for 5 minutes to 1 hour (see the API reference), so extra traffic mostly hits the Next.js data cache.
+
+For a global limit, the options are a Vercel Firewall (WAF) rate-limit rule or a shared store such as Upstash Redis (tracked in the Trinity technical-debt log).
+
 ## Dependencies
 
 - **Next.js:** `NextRequest`, `NextResponse` from `next/server`

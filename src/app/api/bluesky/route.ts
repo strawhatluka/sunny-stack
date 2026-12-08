@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+/** Upstream responses are cached in Next's data cache for 10 minutes. */
+const REVALIDATE_SECONDS = 600;
+
 export interface BlueskyFacetFeature {
   $type: string;
   uri?: string;
@@ -110,7 +113,9 @@ export async function GET() {
   try {
     const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(handle)}&limit=1&filter=posts_no_replies`;
 
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
 
     if (!response.ok) {
       console.error("Bluesky API error:", await response.text());

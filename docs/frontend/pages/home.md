@@ -15,7 +15,7 @@ The landing page of sunny-stack. An async Server Component that fetches all GitH
 - **Type:** Async Server Component (no `"use client"` directive)
 - **ISR:** `export const revalidate = 3600` -- revalidates every 1 hour
 - **Data Fetching:** Calls `fetchGitHubData()` at the top level during server rendering
-- **Metadata:** Exports page-specific Open Graph metadata (title, description) that merges with root layout defaults
+- **Metadata:** Exports an empty `metadata` object, so title, Open Graph, and Twitter tags come from the root layout (a page-level `openGraph` override would replace the layout's OG image)
 
 ## Data Flow
 
