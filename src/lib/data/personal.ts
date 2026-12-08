@@ -71,7 +71,7 @@ export const profile: ProfileData = {
 
 export const details: DetailRow[] = [
   { label: "Status", value: "Married" },
-  { label: "Pets", value: "Aly & AJ" },
+  { label: "Pets", value: "Tony Tony Chopper" },
   { label: "Comfort Movie", value: "Mean Girls" },
   { label: "Zodiac Sign", value: "Gemini" },
 ];

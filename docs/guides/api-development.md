@@ -202,7 +202,7 @@ const REVALIDATE_SECONDS = 3600;
 const response = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
 ```
 
-Pick the TTL by how fresh the data must be: 5 minutes for `/api/activity` (online status), 10 minutes for `/api/bluesky`, 1 hour for everything else. Do not use `cache: "no-store"`: it sends every request upstream. Next.js only stores `200` responses, so a failed upstream call is not cached. An explicit `revalidate` also keeps caching on for requests with an `Authorization` header and for POSTs, which Next.js would otherwise skip.
+Pick the TTL by how fresh the data must be: 5 minutes for `/api/activity` (online status), 10 minutes for `/api/bluesky`, 1 hour for everything else. Do not use `cache: "no-store"` for data fetches: it sends every request upstream. The exception is credential and operational calls (OAuth token exchanges/refreshes, the Instagram token refresh, GitHub issue alerts), which must use `cache: "no-store"` so tokens never enter the data cache. Next.js only stores `200` responses, so a failed upstream call is not cached. An explicit `revalidate` also keeps caching on for requests with an `Authorization` header and for POSTs, which Next.js would otherwise skip.
 
 ### Pattern: Parallel Fetching
 
@@ -255,7 +255,7 @@ if (!filePath.endsWith(".md")) {
 
 No client-facing authentication. Server-side routes authenticate with external APIs using environment variable tokens (`GITHUB_TOKEN`, `INSTAGRAM_ACCESS_TOKEN`, `YOUTUBE_API_KEY`, etc.).
 
-Spotify uses an OAuth 2.0 refresh token flow via `src/app/api/spotify/token.ts` with in-memory token caching:
+Spotify uses an OAuth 2.0 refresh token flow via `src/app/api/spotify/token.ts` with in-memory token caching. Credentials that rotate at runtime (Spotify refresh token, Instagram token) live in the optional token store; see [token-store](../services/token-store.md) and the [token maintenance runbook](token-maintenance.md).
 
 ```typescript
 // src/app/api/spotify/token.ts provides:
@@ -272,8 +272,9 @@ const accessToken = await getSpotifyAccessToken();
 
 The token module handles:
 
-- Checking if all three Spotify env vars are set (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`)
-- Refreshing the access token using the OAuth 2.0 refresh token grant
+- Checking that the Spotify client credentials are set (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`)
+- Reading the refresh token from the token store, falling back to `SPOTIFY_REFRESH_TOKEN`
+- Refreshing the access token using the OAuth 2.0 refresh token grant and persisting any rotated refresh token
 - Caching the access token in memory with a 60-second buffer before expiry
 
 ---

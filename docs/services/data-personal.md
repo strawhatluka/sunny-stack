@@ -48,12 +48,12 @@ Main profile card data:
 
 Array of 4 detail rows:
 
-| Label         | Value      |
-| ------------- | ---------- |
-| Status        | Married    |
-| Pets          | Aly & AJ   |
-| Comfort Movie | Mean Girls |
-| Zodiac Sign   | Gemini     |
+| Label         | Value             |
+| ------------- | ----------------- |
+| Status        | Married           |
+| Pets          | Tony Tony Chopper |
+| Comfort Movie | Mean Girls        |
+| Zodiac Sign   | Gemini            |
 
 #### `interests: InterestRow[]`
 

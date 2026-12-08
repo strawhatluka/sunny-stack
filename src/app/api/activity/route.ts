@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getInstagramToken } from "@/lib/instagram-token";
 
 /** Upstream responses are cached in Next's data cache for 5 minutes. */
 const REVALIDATE_SECONDS = 300;
@@ -66,7 +67,7 @@ async function getBlueskyLastActivity(): Promise<string | null> {
 }
 
 async function getInstagramLastActivity(): Promise<string | null> {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
   if (!token) return null;
 
   try {

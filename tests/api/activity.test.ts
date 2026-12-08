@@ -251,52 +251,40 @@ describe("GET /api/activity", () => {
     const instagramDate = new Date(now - 5 * 60 * 1000).toISOString(); // most recent
     const youtubeDate = new Date(now - 24 * 60 * 60 * 1000).toISOString();
 
-    mockFetch
-      // GitHub
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
+    // Respond by URL, not call order: the Instagram token lookup is async,
+    // so the platforms' fetches don't start in a fixed sequence.
+    const payloads: Array<[string, unknown]> = [
+      [
+        "api.github.com",
+        {
           data: {
-            user: {
-              repositories: { nodes: [{ pushedAt: githubDate }] },
-            },
+            user: { repositories: { nodes: [{ pushedAt: githubDate }] } },
           },
-        }),
-      })
-      // Bluesky
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          feed: [{ post: { record: { createdAt: blueskyDate } } }],
-        }),
-      })
-      // Instagram
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          data: [{ timestamp: instagramDate }],
-        }),
-      })
-      // YouTube channels
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
+        },
+      ],
+      [
+        "bsky.app",
+        { feed: [{ post: { record: { createdAt: blueskyDate } } }] },
+      ],
+      ["graph.instagram.com", { data: [{ timestamp: instagramDate }] }],
+      [
+        "youtube/v3/channels",
+        {
           items: [
-            {
-              contentDetails: {
-                relatedPlaylists: { uploads: "UU123" },
-              },
-            },
+            { contentDetails: { relatedPlaylists: { uploads: "UU123" } } },
           ],
-        }),
-      })
-      // YouTube playlistItems
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          items: [{ snippet: { publishedAt: youtubeDate } }],
-        }),
-      });
+        },
+      ],
+      [
+        "youtube/v3/playlistItems",
+        { items: [{ snippet: { publishedAt: youtubeDate } }] },
+      ],
+    ];
+    mockFetch.mockImplementation(async (url: string) => {
+      const match = payloads.find(([fragment]) => url.includes(fragment));
+      if (!match) throw new Error(`Unexpected URL: ${url}`);
+      return { ok: true, json: async () => match[1] };
+    });
 
     const { GET } = await import("@/app/api/activity/route");
     const res = await GET();

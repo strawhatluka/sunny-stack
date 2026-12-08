@@ -1,6 +1,6 @@
 # API Endpoint Map
 
-Visual map of all 10 API endpoints across 8 resource groups in the sunny-stack portfolio application. All endpoints are **GET-only** and return JSON responses. Rate-limited (best-effort, per serverless instance) at **30 requests per minute per IP** via `src/proxy.ts`.
+Visual map of the 10 public data endpoints across 8 resource groups in the sunny-stack portfolio application, plus 3 operational endpoints (see [Operational](#operational-3-endpoints)). All endpoints are **GET-only**. Rate-limited (best-effort, per serverless instance) at **30 requests per minute per IP** via `src/proxy.ts`.
 
 ## Endpoint Hierarchy
 
@@ -92,6 +92,14 @@ flowchart LR
 | Method | Endpoint         | Description               | Parameters | Response Type     |
 | ------ | ---------------- | ------------------------- | ---------- | ----------------- |
 | GET    | `/api/instagram` | 5 most recent image posts | None       | `InstagramPost[]` |
+
+### Operational (3 endpoints)
+
+| Method | Endpoint                   | Description                            | Auth                                | Response Type  |
+| ------ | -------------------------- | -------------------------------------- | ----------------------------------- | -------------- |
+| GET    | `/api/spotify/authorize`   | Start owner-only Spotify consent       | HTTP Basic (`TOKEN_ADMIN_SECRET`)   | `302` redirect |
+| GET    | `/api/spotify/callback`    | Save the owner's Spotify refresh token | `state` cookie + `SPOTIFY_OWNER_ID` | `text/plain`   |
+| GET    | `/api/cron/refresh-tokens` | Weekly token refresh and expiry alerts | `Bearer ${CRON_SECRET}`             | JSON summary   |
 
 ## Rate Limiting
 

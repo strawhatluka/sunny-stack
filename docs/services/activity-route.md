@@ -47,7 +47,7 @@ Each returns `Promise<string | null>` (ISO 8601 timestamp or null):
 
 1. **`getGitHubLastActivity()`** - GitHub GraphQL query for most recently pushed repository timestamp
 2. **`getBlueskyLastActivity()`** - AT Protocol public API, fetches latest post's `createdAt`
-3. **`getInstagramLastActivity()`** - Instagram Graph API, fetches most recent media `timestamp` (token sent in an `Authorization: Bearer` header, never in the URL)
+3. **`getInstagramLastActivity()`** - Instagram Graph API, fetches most recent media `timestamp` (token from `getInstagramToken()`, so the token store first and then `INSTAGRAM_ACCESS_TOKEN`; sent in an `Authorization: Bearer` header, never in the URL)
 4. **`getYouTubeLastActivity()`** - YouTube Data API v3, 2-step: channel lookup -> uploads playlist -> latest video `publishedAt`
 
 ### Aggregation Logic

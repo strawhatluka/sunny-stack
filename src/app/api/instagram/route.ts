@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getInstagramToken } from "@/lib/instagram-token";
 
 /** Upstream responses are cached in Next's data cache for 1 hour. */
 const REVALIDATE_SECONDS = 3600;
@@ -33,7 +34,7 @@ interface InstagramAPIResponse {
 }
 
 export async function GET() {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const token = await getInstagramToken();
 
   if (!token) {
     return NextResponse.json([], { status: 200 });

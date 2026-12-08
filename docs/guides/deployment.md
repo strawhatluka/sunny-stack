@@ -30,9 +30,11 @@ All environment variables are optional for the application to run, but each vari
 | `BLUESKY_HANDLE`         | Bluesky   | Your Bluesky handle (e.g., `user.bsky.social`)                                                     |
 | `SPOTIFY_CLIENT_ID`      | Spotify   | [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)                             |
 | `SPOTIFY_CLIENT_SECRET`  | Spotify   | Spotify Developer Dashboard                                                                        |
-| `SPOTIFY_REFRESH_TOKEN`  | Spotify   | OAuth 2.0 authorization code flow                                                                  |
+| `SPOTIFY_REFRESH_TOKEN`  | Spotify   | Optional fallback; normally saved by `/api/spotify/authorize` (see the token runbook)              |
 | `STEAM_API_KEY`          | Steam     | [Steam Web API Key](https://steamcommunity.com/dev/apikey)                                         |
 | `STEAM_ID`               | Steam     | Your Steam 64-bit ID ([steamid.io](https://steamid.io))                                            |
+
+Token automation (all optional) adds `SITE_URL`, `SPOTIFY_OWNER_ID`, `KV_REST_API_URL`/`KV_REST_API_TOKEN` (Upstash Redis, injected by the Vercel Marketplace), `CRON_SECRET`, `TOKEN_ADMIN_SECRET`, `ALERTS_GITHUB_TOKEN`, and `ALERTS_GITHUB_REPO`. Setup steps are in the [token maintenance runbook](token-maintenance.md).
 
 ### Environment Files
 
@@ -403,7 +405,7 @@ The application does not expose a dedicated `/health` endpoint. To verify the de
 1. Verify the corresponding environment variables are set in the production environment
 2. Check logs for API error messages
 3. Confirm external API credentials are still valid (tokens may expire)
-4. For Spotify: refresh tokens can expire if the app is deauthorized
+4. For Spotify: refresh tokens expire 180 days after consent. Re-authorize at `/api/spotify/authorize`. For Instagram: an expired token must be regenerated. See [Token Maintenance](token-maintenance.md); the weekly cron opens a `[token-alert]` GitHub issue before this happens.
 
 ### Vercel Deployment Fails
 

@@ -14,11 +14,11 @@ Fetches the user's current top track from Spotify using the medium-term time ran
 
 Uses the shared Spotify token module (`src/app/api/spotify/token.ts`).
 
-| Environment Variable    | Required | Description                 |
-| ----------------------- | -------- | --------------------------- |
-| `SPOTIFY_CLIENT_ID`     | Yes      | Spotify OAuth client ID     |
-| `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify OAuth client secret |
-| `SPOTIFY_REFRESH_TOKEN` | Yes      | Spotify OAuth refresh token |
+| Environment Variable    | Required | Description                                                                                 |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `SPOTIFY_CLIENT_ID`     | Yes      | Spotify OAuth client ID                                                                     |
+| `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify OAuth client secret                                                                 |
+| `SPOTIFY_REFRESH_TOKEN` | Fallback | Used only when the token store has no Spotify token (see [spotify-token](spotify-token.md)) |
 
 If any credential is missing, the endpoint returns `null` with HTTP 200.
 

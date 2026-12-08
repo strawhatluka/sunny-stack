@@ -6,13 +6,13 @@ Complete REST API reference for sunny-stack.
 
 ## Overview
 
-sunny-stack provides **10 REST API endpoints** across **8 resources**.
+sunny-stack provides **13 API endpoints**: 10 public data endpoints across 8 resources, plus 3 operational endpoints (Spotify re-authorization and the token-maintenance cron, see [Operational Endpoints](#operational-endpoints)).
 
 **Base URL:** `/api`
 
 **API Version:** Unversioned (single version)
 
-All endpoints are **GET-only** and return JSON. No mutations, no POST/PUT/DELETE operations.
+All endpoints are **GET-only**. The public data endpoints return JSON and never mutate anything. The operational endpoints are protected by secrets and write only to the token store.
 
 ---
 
@@ -294,7 +294,7 @@ Returns the current top track from Spotify (medium-term time range).
 }
 ```
 
-**Fallback:** Returns `null` when Spotify credentials (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`) are not set.
+**Fallback:** Returns `null` when Spotify client credentials are not set, when there is no refresh token (token store or `SPOTIFY_REFRESH_TOKEN`), or when Spotify rejects the refresh token (expired after 180 days; re-authorize at `/api/spotify/authorize`).
 
 ---
 
@@ -505,7 +505,19 @@ Returns the 5 most recent Instagram image posts (filters out videos and carousel
 ]
 ```
 
-**Fallback:** Returns `[]` when `INSTAGRAM_ACCESS_TOKEN` is not set.
+**Fallback:** Returns `[]` when there is no Instagram token (token store or `INSTAGRAM_ACCESS_TOKEN`) or the token is rejected.
+
+---
+
+## Operational Endpoints
+
+These endpoints are not for site visitors. See the [token maintenance runbook](../guides/token-maintenance.md).
+
+| Endpoint                       | Auth                                                       | Purpose                                                                           | Details                                                   |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `GET /api/spotify/authorize`   | HTTP Basic (password = `TOKEN_ADMIN_SECRET`); 404 if unset | Starts the owner-only Spotify consent flow (302 to Spotify)                       | [spotify-auth-routes](../services/spotify-auth-routes.md) |
+| `GET /api/spotify/callback`    | One-time `state` cookie + `SPOTIFY_OWNER_ID` match         | Saves the owner's refresh token to the token store (`text/plain`)                 | [spotify-auth-routes](../services/spotify-auth-routes.md) |
+| `GET /api/cron/refresh-tokens` | `Authorization: Bearer ${CRON_SECRET}`                     | Weekly: refresh Instagram, check Spotify/GitHub expiry, raise GitHub-issue alerts | [cron-refresh-tokens](../services/cron-refresh-tokens.md) |
 
 ---
 
