@@ -22,7 +22,7 @@ The landing page is composed of five main content components plus the `VoyageSai
 
 ### Overview
 
-The hero section is a full-screen centered section that displays the developer's name ("Luka Fagundes") and title ("Full Stack Developer") with a staggered letter-by-letter reveal animation. It respects the `prefers-reduced-motion` accessibility preference.
+The hero section is a full-screen centered section that displays the developer's name ("Luka D Newgate") and title ("Full Stack Developer") with a staggered letter-by-letter reveal animation. It respects the `prefers-reduced-motion` accessibility preference.
 
 ### Props
 
@@ -44,7 +44,7 @@ This component takes no props.
 
 | Instance | Text                   | Delay | Stagger | CSS Classes                                         |
 | -------- | ---------------------- | ----- | ------- | --------------------------------------------------- |
-| Name     | "Luka Fagundes"        | 0.3s  | default | serif, 5xl-8xl responsive, bold, sunny-cream        |
+| Name     | "Luka D Newgate"       | 0.3s  | default | serif, 5xl-8xl responsive, bold, sunny-cream        |
 | Title    | "Full Stack Developer" | 1.2s  | 0.03s   | lg-2xl responsive, sunny-cream-muted, tracking-wide |
 
 ### Styling

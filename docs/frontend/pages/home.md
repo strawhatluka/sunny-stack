@@ -71,7 +71,7 @@ None. This is a pure server component with no client-side state.
 
 ### HeroSection Heading Structure
 
-The `HeroSection` wraps "Luka Fagundes" in a semantic `<h1>` tag for SEO. Below the "Full Stack Developer" subtitle, a static line reads "Building since August 2025 · Open to opportunities" in muted text (`text-sunny-cream-muted/60`).
+The `HeroSection` wraps "Luka D Newgate" in a semantic `<h1>` tag for SEO. Below the "Full Stack Developer" subtitle, a static line reads "Building since August 2025 · Open to opportunities" in muted text (`text-sunny-cream-muted/60`).
 
 ### TechArsenal Categories
 

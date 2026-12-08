@@ -118,7 +118,7 @@ describe("ProfileCard", () => {
             Promise.resolve({
               avatarUrl:
                 "https://avatars.githubusercontent.com/u/12345?s=200&v=4",
-              name: "Luka Fagundes",
+              name: "Luka D Newgate",
               bio: null,
               location: null,
               lastPushedAt: null,

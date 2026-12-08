@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update copyright holder name to "Luka D Newgate" in `LICENSE` and `README.md`.
+- Update developer name references, titles, labels, metadata, and tests from "Luka Fagundes" to "Luka D Newgate" across documentation files, app layouts, metadata configurations, components, and test suites.
+- Update Babel dependencies and sub-dependencies in `package-lock.json`.
+
 ## [3.0.8] - 2026-04-13
 
 ### Changed

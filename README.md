@@ -141,4 +141,4 @@ sunny-stack/
 
 This project is licensed under the [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) License - see the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2026 Luka Fagundes
+Copyright (c) 2026 Luka D Newgate
