@@ -7,11 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
-=======
 ## [3.1.0] - 2026-12-08
 
->>>>>>> 0cb6b9cc3dcde9a807f9dc7d02703b6bf664ca20
 ### Changed
 
 - Update `.env.example` to include site URL and token-automation variables while updating descriptions for existing credentials.
