@@ -57,6 +57,10 @@
       "prettier --write"
     ],
     "*.{css,scss}": "prettier --write",
-    "*.{json,md}": "prettier --write"
+    "*.{json,md}": "prettier --write",
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }
