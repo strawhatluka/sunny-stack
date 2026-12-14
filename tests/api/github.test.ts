@@ -46,7 +46,7 @@ describe("GET /api/github", () => {
           user: {
             avatarUrl:
               "https://avatars.githubusercontent.com/u/12345?s=200&v=4",
-            name: "Luka D Newgate",
+            name: "luka fagundes",
             bio: "Software developer",
             location: "San Francisco, CA",
             repositories: {
@@ -63,7 +63,7 @@ describe("GET /api/github", () => {
 
     expect(data).toEqual({
       avatarUrl: "https://avatars.githubusercontent.com/u/12345?s=200&v=4",
-      name: "Luka D Newgate",
+      name: "luka fagundes",
       bio: "Software developer",
       location: "San Francisco, CA",
       lastPushedAt: "2026-03-20T10:00:00Z",

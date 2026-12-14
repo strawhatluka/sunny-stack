@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `.oxlintrc.json` configuration for Oxlint rules.
+- Add `vitest.config.ts` configuration with Node environment and v8 coverage provider.
+
+### Changed
+
+- Update copyright holder name to "luka fagundes" in `LICENSE` and `README.md`.
+- Update historical release notes to reference "luka fagundes" in `CHANGELOG.md`.
+- Update developer name references in `docs/frontend/components/landing/overview.md` and `docs/frontend/pages/home.md`.
+- Update developer name in layout metadata across `src/app/about/layout.tsx`, `src/app/layout.tsx`, and `src/app/portfolio/layout.tsx`.
+- Update developer name text in `src/components/HeroSection.tsx`.
+- Update developer name assertions across `tests/api/github.test.ts`, `tests/components/HeroSection.test.tsx`, and `tests/components/about.test.tsx`.
+- Update `package-lock.json`.
+
+### Removed
+
+- Remove `.husky/pre-commit` Git hook.
+- Remove `husky` and `lint-staged` dependencies, prepare script, and configuration from `package.json`.
+
 ## [3.1.0] - 2026-12-08
 
 ### Changed
@@ -26,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update dependency version for `jest-environment-jsdom` in `package.json` and `package-lock.json`.
 - Update API route handlers in `src/app/api/` (`activity`, `bluesky`, `github`, `instagram`, `spotify/top-track`, `spotify/wrapped`, `steam`, `steam/achievements`, `youtube`) and `src/lib/github.ts` to replace `cache: "no-store"` with Next.js data cache revalidation (`next: { revalidate: ... }`).
 - Update `src/app/docs/page.tsx` and `src/components/docs/DocsClient.tsx` to read markdown content directly via server-side helpers and manage client-side navigation state with request tracking and `history.pushState`.
-- Update copyright holder name to "Luka D Newgate" in `LICENSE` and `README.md`.
-- Update developer name references, titles, labels, metadata, and tests from "Luka Fagundes" to "Luka D Newgate" across documentation files, app layouts, metadata configurations, components, and test suites.
+- Update copyright holder name to "luka fagundes" in `LICENSE` and `README.md`.
+- Update developer name references, titles, labels, metadata, and tests from "Luka Fagundes" to "luka fagundes" across documentation files, app layouts, metadata configurations, components, and test suites.
 - Update Babel dependencies and sub-dependencies in `package-lock.json`.
 
 ### Added

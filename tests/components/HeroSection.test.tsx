@@ -21,7 +21,7 @@ Object.defineProperty(window, "matchMedia", {
 describe("HeroSection", () => {
   it("renders the name", () => {
     render(<HeroSection />);
-    expect(screen.getByLabelText("Luka D Newgate")).toBeInTheDocument();
+    expect(screen.getByLabelText("luka fagundes")).toBeInTheDocument();
   });
 
   it("renders the title", () => {

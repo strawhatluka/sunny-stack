@@ -13,8 +13,7 @@
     "test:coverage": "jest --coverage",
     "test:watch": "jest --watch",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "prepare": "husky"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
@@ -42,25 +41,11 @@
     "@types/react-syntax-highlighter": "^15.5.13",
     "eslint": "^9",
     "eslint-config-next": "16.2.0",
-    "husky": "^9.1.7",
     "jest": "^30.3.0",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^17.7.0",
     "prettier": "^3.8.2",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.6",
     "typescript": "^5"
-  },
-  "lint-staged": {
-    "*.{js,jsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{css,scss}": "prettier --write",
-    "*.{json,md}": "prettier --write",
-    "*.{ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ]
   }
 }
